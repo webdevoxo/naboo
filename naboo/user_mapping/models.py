@@ -12,7 +12,7 @@ class UserMapping(models.Model):
         on_delete=models.CASCADE,
         related_name='flowr_mapping',
         verbose_name='Django User',
-        db_column='django_user_id'
+        db_column='django_user_id'  # ← Database column is django_user_id
     )
     flowr_user_id = models.IntegerField(
         verbose_name='Flowr User ID',
@@ -32,6 +32,3 @@ class UserMapping(models.Model):
 
     def __str__(self):
         return f"{self.user.username} → flowr:{self.flowr_user_id} ({self.flowr_username})"
-
-
-

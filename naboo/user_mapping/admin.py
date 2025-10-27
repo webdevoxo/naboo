@@ -10,17 +10,17 @@ class UserMappingInline(admin.StackedInline):
     can_delete = True
     verbose_name_plural = 'Flowr Mapping'
     extra = 0
-    fields = ('flowr_user_id', 'flowr_username', 'created_at', 'updated_at')
-    readonly_fields = ('created_at', 'updated_at')
+    fields = ('flowr_user_id', 'flowr_username')
+    readonly_fields = ('flowr_user_id', 'flowr_username')
 
 
 class UserMappingAdmin(admin.ModelAdmin):
     """Admin dédié pour gérer les mappings"""
-    list_display = ('django_username', 'flowr_user_id', 'flowr_username', 'created_at', 'updated_at')
-    list_filter = ('created_at', 'updated_at')
+    list_display = ('django_username', 'flowr_user_id', 'flowr_username')
+    list_filter = ('flowr_user_id',)
     search_fields = ('user__username', 'flowr_username', 'flowr_user_id')
-    readonly_fields = ('created_at', 'updated_at')
-    ordering = ('user__username',)
+    readonly_fields = ()
+    ordering = ('flowr_user_id',)
     
     def django_username(self, obj):
         return obj.user.username
@@ -51,6 +51,3 @@ class CustomUserAdmin(BaseUserAdmin):
 # Unregister the original User admin and register the custom one
 admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
-
-
-
