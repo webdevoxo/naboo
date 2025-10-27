@@ -1,3 +1,5 @@
+version: '2'
+
 services:
   # Django application with uWSGI
   naboo:
