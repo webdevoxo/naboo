@@ -33,9 +33,8 @@ COPY naboo/ /app/
 # Create static files directory
 RUN mkdir -p /app/staticfiles /app/media
 
-# Collect static files (will fail if DB not accessible, so we use --noinput --clear)
-# We'll run this again after deployment with proper DB connection
-RUN python manage.py collectstatic --noinput --clear || true
+# Note: collectstatic will be run after container starts with .env loaded
+# Not running during build because settings.py requires environment variables
 
 # Create non-root user
 RUN useradd -m -u 1000 naboo && \
