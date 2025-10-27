@@ -12,11 +12,11 @@ from compare_logs.models import Users
 
 
 # Get depts where name is not 'Global'.
-depts = Depts.objects.filter(~Q(name='Global')).filter(~Q(name=''))
-DEPTS = []
-
-for i in depts:
-    DEPTS.append((i.name, i.name))
+# Move query into function to avoid running at import time
+def get_depts():
+    """Lazy load departments to avoid queries at import time"""
+    depts = Depts.objects.filter(~Q(name='Global')).filter(~Q(name=''))
+    return [(i.name, i.name) for i in depts]
 
 
 def get_teams():
@@ -38,7 +38,11 @@ class IssuerSelectForm(forms.Form):
 
 
 class HeaderSelectForm(forms.ModelForm):
-    name = forms.MultipleChoiceField(choices=DEPTS,
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['name'].choices = get_depts()
+    
+    name = forms.MultipleChoiceField(choices=[],
                                      widget=widgets.SelectMultiple(attrs={
                                          'class': 'selectpicker',
                                          'title': 'Départements',
