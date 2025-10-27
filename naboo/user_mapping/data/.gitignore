@@ -1,0 +1,8 @@
+# Ignorer les fichiers SQL d'import (peuvent contenir des données sensibles)
+*.sql
+
+# Garder les fichiers d'exemple
+!*.example
+
+
+

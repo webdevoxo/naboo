@@ -1,0 +1,26 @@
+{% extends 'reporting/base.html' %}
+
+{% block content %}
+   <div class="container">
+       <div class="row">
+
+           <div class="col-md-3">
+
+               <div class="text-danger">
+                   {{ error.as_text }}
+               </div>
+                <br />
+               <form action="#" method="post" class="form-inline"
+                     enctype="multipart/form-data">
+                   {% csrf_token %}
+                   {{ form }}
+
+                    <br />
+                    <button type="submit" class="btn btn-success">
+                        Générer
+                    </button>
+               </form>
+           </div>
+       </div>
+   </div>
+{% endblock %}

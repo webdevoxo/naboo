@@ -1,0 +1,6 @@
+__pycache__
+naboo/compare_logs/csv
+.DS_Store
+venv
+naboo_fowr_job_cross_reference.zip
+flowr_prod.sql.gz

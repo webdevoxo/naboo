@@ -1,0 +1,19 @@
+<select class="selectpicker form-control"
+                    data-live-search="true" id="sites_sel"
+                    title="Lier un site">
+    {% for site in sites %}
+        <option value="{{site.id}}">
+            {{ site.name }}
+        </option>
+    {% endfor %}
+
+	<script type="text/javascript">
+		$("#sites_sel").selectpicker('refresh');
+
+		{% if site %}
+		    $("#sites_sel").selectpicker('val', {{ site }});
+		{% endif %}
+
+	</script>
+
+</select>

@@ -1,0 +1,6 @@
+<select class="selectpicker form-control" data-live-search="true"
+        id="project_sel" title="Projects">
+    {% for data in projects %}
+        <option value="{{ data.project }}">{{ data.project }}</option>
+    {% endfor %}
+</select>

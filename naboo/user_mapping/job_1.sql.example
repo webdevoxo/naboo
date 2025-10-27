@@ -1,0 +1,26 @@
+-- Fichier d'exemple pour job_1.sql
+-- Format attendu : INSERT INTO job_1 VALUES (id, champ2, champ3, creator, autres_champs...);
+-- Le 4ème champ (creator) correspond au flowr_user_id du créateur
+
+INSERT INTO job_1 VALUES (101, 'data1', 'data2', 1, 'other_field1', 'other_field2');
+INSERT INTO job_1 VALUES (102, 'data1', 'data2', 2, 'other_field1', 'other_field2');
+INSERT INTO job_1 VALUES (103, 'data1', 'data2', 1, 'other_field1', 'other_field2');
+INSERT INTO job_1 VALUES (104, 'data1', 'data2', 3, 'other_field1', 'other_field2');
+INSERT INTO job_1 VALUES (105, 'data1', 'data2', 4, 'other_field1', 'other_field2');
+
+-- La commande update_jobs_mappings va :
+-- 1. Parser ce fichier avec regex : r'\((\d+),\s*[^,]*,\s*[^,]*,\s*(\d+),'
+-- 2. Extraire les paires (job_id, creator_id)
+-- 3. Pour chaque job_id, trouver le Job correspondant dans Django
+-- 4. Mettre à jour flowr_job_id = job_id et flowr_user_id = creator_id
+
+-- Résultat attendu dans la table Jobs :
+-- Job avec id=101 → flowr_job_id=101, flowr_user_id=1
+-- Job avec id=102 → flowr_job_id=102, flowr_user_id=2
+-- etc.
+
+-- Note : Les IDs dans job_1.id doivent correspondre aux IDs dans la table Jobs Django
+-- Le creator (4ème champ) doit correspondre à un flowr_user_id existant dans UserMapping
+
+
+

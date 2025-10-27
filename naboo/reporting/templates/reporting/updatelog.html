@@ -1,0 +1,49 @@
+{% extends 'reporting/base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="row">
+
+        <div class="col-md-4">
+
+             <form action="" method="post" class="form-horizontal">
+                 {% csrf_token %}
+
+                 {% for f in form %}
+
+                    <span class="text-danger">
+                        {{ f.errors }}
+                    </span>
+
+                    <div class="form-group">
+                        <label class="control-label col-md-2"
+                               for="{{ f.id_for_label }}">
+                            {{ f.label }}:
+                        </label>
+                        <div class="col-md-10">
+                            {{ f }}
+                        </div>
+                    </div>
+
+                 {% endfor %}
+
+                <button type="submit" class="btn-primary btn pull-right">
+                    Save
+                </button>
+            </form>
+
+            <form action="{% url 'reporting:deletelog' joblogs.idx %}"
+                  method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger btn">
+                    DELETE
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+{% endblock %}
+</div>

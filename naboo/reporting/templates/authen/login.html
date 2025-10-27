@@ -1,0 +1,106 @@
+{% extends 'reporting/base.html' %}
+{% load extra_tags %}
+
+{% block content %}
+<div class="container-fluid text-center vcenter">
+
+	{% if rem %}
+	<div class="row">
+		<div class="col-md-3"></div>
+		<div class="col-md-6 text-info text-center" style="font-size: 18px;">
+			Merci de re-éssayer dans {{ rem }} secondes.
+		</div>
+		<div class="col-md-3"></div>
+	</div>
+	{% endif %}
+    <div class="row">
+        <div class="col-md-3"></div>
+            <style>
+                .g_id_signin{
+                    position: relative;
+                    width: 45%;
+                    margin-right: auto;
+                    margin-left: auto;
+                }
+            </style>
+            <div class="col-md-6">
+                    <div id="g_id_onload"
+                     data-client_id="645214671974-vdjp3bas9867irnf159l90llqglmjt8e.apps.googleusercontent.com"
+                     data-context="signin"
+                         data-callback="handleCredentialResponse"
+                     data-ux_mode="popup"
+                     data-login_uri="https://0c29-196-46-50-114.ngrok-free.app/"
+                     data-auto_prompt="false">
+                </div> [ GSI Testing Phase ]
+
+                <div class="g_id_signin form-group"
+                     data-type="standard"
+                     data-shape="pill"
+                     data-theme="filled_blue"
+                     data-text="signin_with"
+                     data-size="large"
+                     data-logo_alignment="left">
+                </div>
+
+            <form action="" method="post" class="form-horizontal">
+                {% csrf_token %}
+
+                {% for f in form %}
+                {{ f.errors }}
+
+                 <div class="form-group">
+                     <label class="control-label col-md-5"
+                            for="{{ f.id_for_label }}">
+                         {{ f.label }}:
+                     </label>
+
+                     {% if f.field.widget|klass == 'PasswordInput' %}
+                     <div class="col-md-3">
+                         <input class="form-control" type="password"
+                            id="{{ f.auto_id }}"
+                                name="{{ f.html_name}}">
+                     </div>
+                     {% else %}
+                     <div class="col-md-3">
+                         <input class="form-control" type="text"
+                            id="{{ f.auto_id }}"
+                                name="{{ f.html_name}}">
+                     </div>
+                     {% endif %}
+                 </div>
+                {% endfor %}
+
+                <div class="form-group">
+                    <div class="col-md-offset-5 col-md-3">
+                        <button type="submit" class="btn btn-primary">
+                            Log in
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-3"></div>
+    </div>
+</div>
+
+<script>
+    function handleCredentialResponse(response){
+            $.ajax({
+            url: '/gsi/',
+            type: 'post',
+            traditional: true,
+            data : {
+                credential: response.credential,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            success: function(data){
+                if( data.success == "true" ){
+                    window.location='/reports/';
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}
+

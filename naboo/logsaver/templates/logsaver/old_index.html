@@ -1,0 +1,240 @@
+{% extends 'reporting/base.html' %}
+
+{% block content %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12" id="user">
+            {{ user }}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-3">
+            <select class="selectpicker form-control" id="dept">
+                {% for dept in depts%}
+                    <option value="{{dept.1}}">
+                        {{ dept.0 }}
+                    </option>
+                {% endfor%}
+            </select>
+        </div>
+
+        <div class="col-md-5"></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-3 topmargined">
+            <select class="selectpicker form-control"
+                    data-live-search="true" id="client_sel" title="Clients">
+                {% for client in clients %}
+                    <option value="{{client.client}}">
+                        {{ client.client }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if user.is_superuser %}
+        <div class="col-md-3">
+            {{ clientform.client }}
+        </div>
+
+        <div class="col-md-2 topmargined">
+            <button class="btn btn-danger form-control" id="create_client">
+                Créer Client
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+     {% if user.is_superuser %}
+     <div class="row">
+        <div class="col-md-4">
+        </div>
+
+        <div class="col-md-3 topmargined" id="site_div">
+            {% include 'logsaver/site.html' %}
+        </div>
+
+       
+        <div class="col-md-3">
+            {{ siteform.name }}
+        </div>
+
+        <div class="col-md-2 topmargined">
+            <button class="btn btn-danger form-control" id="create_site">
+                Créer Site
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-3">
+            {{ jobform.project }}
+        </div>
+
+        <div class="col-md-3 topmargined" id="project_div">
+            {% include 'logsaver/project.html' %}
+        </div>
+
+         <div class="col-md-2"></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-3">
+            {{ jobform.number }}
+        </div>
+
+        <div class="col-md-3 topmargined" id="number_div">
+              {% include 'logsaver/job.html' %}
+        </div>
+
+        <div class="col-md-2"></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-3">
+            {{ jobform.title }}
+        </div>
+
+        <div class="col-md-3 topmargined" id="title_div">
+              {% include 'logsaver/title.html' %}
+        </div>
+
+        <div class="col-md-2"></div>
+    </div>
+
+    <br />
+
+     <div class="row">
+        <div class="col-md-4">
+
+        </div>
+
+        <div class="col-md-3" id="costcat_div">
+             {% include 'logsaver/costcat.html' %}
+        </div>
+
+        <div class="col-md-5">
+        	<span class="text-info" id="missed_costcat">
+        		&#x25C4; Vous avez oublier de remplir ceci !!
+        	</span>
+        </div>
+    </div>
+
+    <br />
+
+     <div class="row">
+        <div class="col-md-4">
+
+        </div>
+
+        <div class="col-md-6">
+            {{ simpleform.comment }}
+        </div>
+
+        <div class="col-md-2">
+
+        </div>
+    </div>
+
+    <div class="row topmargined">
+        <div class="col-md-4"></div>
+
+        <div class="col-md-8">
+            <div id="clock" class="dark">
+                <div class="display">
+                    <div class="weekdays"></div>
+                    <div class="ampm"></div>
+                    <div class="alarm"></div>
+                    <div class="digits"></div>
+                </div>
+		    </div>
+        </div>
+    </div>
+
+     <div class="row topmargined">
+        <div class="col-md-4">
+
+        </div>
+
+        <div class="col-md-3">
+            {{ simpleform.date }}
+        </div>
+
+        <div class="col-md-5">
+        <span class="text-info" id="missed_date">
+        		&#x25C4; Vous avez oublier de remplir ceci !!
+        	</span>
+        </div>
+    </div>
+
+     <div class="row topmargined">
+        <div class="col-md-4">
+
+        </div>
+
+        <div class="col-md-3">
+            <select class="selectpicker form-control" id="time"
+                    title="TOTAL TIME WORKED"
+                    data-live-search="true">
+                <option value=""></option>
+                {% for time in times %}
+                    <option value="{{ time }}">
+                         {{ time }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-5">
+        	<span class="text-info" id="missed_time">
+        		&#x25C4; Vous avez oublier de remplir ceci !!
+        	</span>
+        </div>
+    </div>
+
+     <div class="row topmargined">
+        <div class="col-md-4">
+
+        </div>
+
+        <div class="col-md-3" id="action_div">
+             {% include 'logsaver/action.html' %}
+        </div>
+
+        <div class="col-md-5">
+
+        </div>
+    </div>
+
+    <br />
+
+    <div>
+    	<div class="col-md-4">
+
+        </div>
+
+        <div class="col-md-3" id="message_div">
+            
+        </div>
+
+        <div class="col-md-5">
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

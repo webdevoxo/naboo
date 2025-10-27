@@ -1,0 +1,14 @@
+<select class="selectpicker form-control" data-live-search="true"
+        id="title_sel" title="Références">
+    {% for job in jobs %}
+	    <option value="{{ job.title }}">
+	    	{{ job.title }}
+	    </option>
+    {% endfor %}
+</select>
+
+{% if title %}
+<script type="text/javascript">
+	$("#id_title").val('{{ title }}');
+</script>
+{% endif %}

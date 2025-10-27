@@ -1,0 +1,14 @@
+<select class="selectpicker form-control" data-live-search="true"
+        id="job_sel" title="Jobs">
+    {% for job in jobs %}
+    	<option value="{{job.number}}" data-title="{{job.title}}" data-client="{{job.client}}">
+    		{% if show_title %}{{ job.title }}{% else %}{{ job.number }}{% endif %}
+    	</option>
+    {% endfor %}
+</select>
+
+{% if number %}
+<script type="text/javascript">
+	$("#id_number").val('{{ number }}');
+</script>
+{% endif %}

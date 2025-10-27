@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mariadb:lts-noble
+    volumes:
+      - db_data:/var/lib/mysql:Z
+    environment:
+      - MARIADB_USER=naboo_staging
+      - MARIADB_PASSWORD=naboo_staging
+      - MARIADB_DATABASE=naboo_staging
+      - MARIADB_ROOT_PASSWORD=naboo_staging
+    ports:
+      - "127.0.0.1:5506:3306"
+
+  flowr_db:
+    image: mariadb:lts-noble
+    volumes:
+      - flowr_db_data:/var/lib/mysql:Z
+    environment:
+      - MARIADB_USER=flowr_db
+      - MARIADB_PASSWORD=flowr_db
+      - MARIADB_DATABASE=flowr_db
+      - MARIADB_ROOT_PASSWORD=flowr_db
+    ports:
+      - "127.0.0.1:5507:3306"
+  
+  adminer:
+    build:
+      context: .
+      dockerfile: Dockerfile.adminer
+    restart: always
+    ports:
+      - "127.0.0.1:7122:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=db
+  
+volumes:
+  db_data:
+  flowr_db_data:

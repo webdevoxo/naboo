@@ -1,0 +1,1021 @@
+{% extends 'reporting/base.html' %}
+
+{% block title %}Saisie des Temps - Bulk Entry{% endblock %}
+
+<style>
+/* Règles pour réduire les espacements verticaux entre sections */
+hr {
+    margin: 8px 0 !important;
+}
+
+.row + .row, hr + .row {
+    margin-top: 10px !important;
+}
+
+.bulk-entry-container > .row:last-child {
+    margin-bottom: 0 !important;
+}
+
+.topmargined {
+    margin-top: 10px !important;
+}
+
+/* Suppression des marges Bootstrap par défaut */
+.table-responsive {
+    margin-bottom: 0 !important;
+}
+
+.table {
+    margin-bottom: 0 !important;
+}
+
+h4 {
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+}
+
+p.text-muted {
+    margin-bottom: 8px !important;
+}
+</style>
+
+{% block content %}
+<div class="container">
+    
+    <!-- En-tête avec titre et informations utilisateur -->
+    <div class="bulk-entry-container">
+        <div class="row">
+            <div class="col-md-12">
+                <h2 class="text-center" style="color: #2c3e50; margin-bottom: 8px;">Saisie des Temps - Bulk Entry</h2>
+                <p class="text-right" style="color: #7f8c8d; margin-bottom: 0;">Utilisateur : <strong style="color: #2c3e50;">{{ username }}</strong></p>
+            </div>
+        </div>
+
+        <!-- Sélection de période -->
+        <div class="row" style="margin-top: 30px;">
+            <div class="col-md-12">
+                <h4 class="section-title">Période de saisie</h4>
+                <p class="text-muted">Sélectionnez la période de travail. Le log sera enregistré avec la date de fin.</p>
+            </div>
+        </div>
+
+    <div class="row topmargined">
+        <div class="col-md-3"></div>
+        
+        <div class="col-md-3">
+            <label for="start_date">Date de début :</label>
+            <input type="date" id="start_date" class="form-control" required>
+        </div>
+
+        <div class="col-md-3">
+            <label for="end_date">Date de fin :</label>
+            <input type="date" id="end_date" class="form-control" required>
+        </div>
+
+        <div class="col-md-3"></div>
+    </div>
+
+    <hr style="margin-top: 15px; margin-bottom: 15px;">
+
+    <!-- Section 1: Mes Jobs (Owner/RDP) -->
+    <div class="row" style="margin-top: 10px;">
+        <div class="col-md-12">
+            <h4>Section 1 : Mes Jobs (RDP/Owner)</h4>
+            <p class="text-muted">Jobs dont vous êtes responsable de projet</p>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top: 10px;">
+        <div class="col-md-12">
+            {% if my_jobs %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="my-jobs-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Client</th>
+                                <th width="30%">Titre</th>
+                                <th width="20%">Catégorie</th>
+                                <th width="2%">Temps</th>
+                                <th width="23%">Commentaires</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-jobs-lines">
+                            {% for job in my_jobs %}
+                            <tr data-job-id="{{ job.naboo_id|default:job.flowr_job_id }}" 
+                                data-flowr-job-id="{{ job.flowr_job_id }}" 
+                                data-job-number="{{ job.job_number }}">
+                                <td>{{ job.client|default:"-" }}</td>
+                                <td>{{ job.title }}</td>
+                                <td>
+                                    <select class="form-control costcat-select-job" 
+                                            name="costcat_job_{{ job.flowr_job_id }}" 
+                                            id="costcat_job_{{ job.flowr_job_id }}">
+                                        <option value="">-- Sélectionner --</option>
+                                        <!-- Options chargées dynamiquement -->
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-control time-input-job" 
+                                            name="time_job_{{ job.flowr_job_id }}" 
+                                            id="time_job_{{ job.flowr_job_id }}">
+                                        <option value="00:00">--:--</option>
+                                        <option value="00:15">00:15</option>
+                                        <option value="00:30">00:30</option>
+                                        <option value="00:45">00:45</option>
+                                        <option value="01:00">01:00</option>
+                                        <option value="01:15">01:15</option>
+                                        <option value="01:30">01:30</option>
+                                        <option value="01:45">01:45</option>
+                                        <option value="02:00">02:00</option>
+                                        <option value="02:15">02:15</option>
+                                        <option value="02:30">02:30</option>
+                                        <option value="02:45">02:45</option>
+                                        <option value="03:00">03:00</option>
+                                        <option value="03:15">03:15</option>
+                                        <option value="03:30">03:30</option>
+                                        <option value="03:45">03:45</option>
+                                        <option value="04:00">04:00</option>
+                                        <option value="04:15">04:15</option>
+                                        <option value="04:30">04:30</option>
+                                        <option value="04:45">04:45</option>
+                                        <option value="05:00">05:00</option>
+                                        <option value="05:15">05:15</option>
+                                        <option value="05:30">05:30</option>
+                                        <option value="05:45">05:45</option>
+                                        <option value="06:00">06:00</option>
+                                        <option value="06:15">06:15</option>
+                                        <option value="06:30">06:30</option>
+                                        <option value="06:45">06:45</option>
+                                        <option value="07:00">07:00</option>
+                                        <option value="07:15">07:15</option>
+                                        <option value="07:30">07:30</option>
+                                        <option value="07:45">07:45</option>
+                                        <option value="08:00">08:00</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" 
+                                           name="comment_job_{{ job.flowr_job_id }}" 
+                                           id="comment_job_{{ job.flowr_job_id }}" 
+                                           placeholder="Commentaire">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    {% if flowr_user_id %}
+                        <strong>Aucun job trouvé</strong><br>
+                        Vous n'avez pas de jobs actifs associés à votre flowr_user_id ({{ flowr_user_id }})
+                    {% else %}
+                        <strong>Utilisateur non mappé</strong><br>
+                        Votre compte n'est pas associé à un flowr_user_id. Contactez l'administrateur.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr style="margin-top: 15px; margin-bottom: 15px;">
+
+    <!-- Section 2: Autres Jobs (Contributeur) -->
+    <div class="row" style="margin-top: 10px;">
+        <div class="col-md-12">
+            <h4>Section 2 : Autres Jobs (Contributeur)</h4>
+            <p class="text-muted">Ajoutez des temps sur d'autres jobs (en tant que contributeur)</p>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top: 10px; margin-bottom: 0 !important;">
+        <div class="col-md-12" style="padding-bottom: 0 !important;">
+            <div class="table-responsive" style="margin-bottom: 0 !important;">
+                <table class="table table-bordered table-striped" id="other-jobs-table" style="margin-bottom: 0 !important;">
+                    <thead>
+                        <tr>
+                            <th width="25%">Client</th>
+                            <th width="30%">Job</th>
+                            <th width="20%">Catégorie</th>
+                            <th width="2%">Temps</th>
+                            <th width="18%">Commentaires</th>
+                            <th width="5%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="other-jobs-lines">
+                        <!-- Les lignes seront ajoutées dynamiquement -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="7" style="background-color: #f5f5f5; border: none; padding: 8px;">
+                                <button type="button" class="btn btn-primary btn-sm" id="add-other-job-line">
+                                    <span class="glyphicon glyphicon-plus"></span> Ajouter un job
+                                </button>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <!-- Section 3: Temps Administratifs - Intégrée dans la même table-responsive -->
+                <div style="border-top: 2px solid #007bff; padding-top: 8px; margin-top: 8px;">
+                    <h4 style="margin: 0 0 5px 0 !important;">Section 3 : Temps Administratifs</h4>
+                    <p class="text-muted" style="margin: 0 0 8px 0 !important;">Saisie des temps administratifs pour le département NF</p>
+                    
+                    <div style="margin-bottom: 8px;">
+                        <label for="admin_dept" style="margin-bottom: 5px;">Département :</label>
+                        <input type="text" class="form-control" id="admin_dept" value="NF" readonly style="background-color: #e9ecef; width: 200px;">
+                        <input type="hidden" id="admin_dept_id" value="">
+                    </div>
+                </div>
+
+                <table class="table table-bordered table-striped" style="margin-top: 0 !important;">
+                <thead>
+                    <tr>
+                        <th width="47%">Catégorie de coût</th>
+                        <th width="2%">Temps</th>
+                        <th width="46%">Commentaires</th>
+                        <th width="5%">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-lines">
+                    <!-- Les lignes seront ajoutées dynamiquement par JavaScript -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" style="background-color: #f5f5f5; border: none; padding: 8px;">
+                            <button type="button" class="btn btn-primary btn-sm" id="add-admin-line">
+                                <span class="glyphicon glyphicon-plus"></span> Ajouter une ligne
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="background-color: #f8f9fa; border: none; padding: 10px;">
+                            <!-- Section validation intégrée dans le tableau -->
+                            <div class="row" style="margin: 0;">
+                                <div class="col-md-6">
+                                    <div class="alert alert-info text-center" style="margin: 0; padding: 8px;">
+                                        <strong>Total actuel :</strong> <span id="total_hours">0.00</span> heures
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="alert alert-warning text-center" style="margin: 0; padding: 8px;">
+                                        <strong>Restant :</strong> <span id="remaining_hours">40.00</span> heures
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin: 5px 0 0 0;">
+                                <div class="col-md-12 text-center">
+                                    <button type="button" class="btn btn-success btn-lg" id="save_all_btn">
+                                        <span class="glyphicon glyphicon-floppy-disk"></span> ENREGISTRER TOUT
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row" style="margin: 10px 0 0 0;">
+                                <div class="col-md-12">
+                                    <div id="message_div" style="display: none;">
+                                        <!-- Messages de succès/erreur seront affichés ici -->
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Variables globales
+    let costcatOptions = [];
+    let nfDeptId = null;
+    let lineCounter = 0;
+    let otherJobLineCounter = 0;
+
+    // Au chargement de la page
+    $(document).ready(function() {
+        // Récupérer l'ID du département NF
+        findNFDepartment();
+        
+        // Section 1 : Charger les catégories de coût pour l'utilisateur
+        loadCostCatsForUser();
+        
+        // Section 2 : Événement pour ajouter une ligne "Autres Jobs"
+        $('#add-other-job-line').on('click', function() {
+            console.log('Clic sur bouton Ajouter un job');
+            addOtherJobLine();
+        });
+        
+        // Section 3 : Charger les catégories de coût pour NF, puis créer les lignes
+        loadCostCatsForNF(function() {
+            console.log('Création des lignes par défaut Section 3');
+            // Cette fonction est appelée une fois les catégories chargées
+            // Ajouter 4 lignes par défaut avec catégories pré-sélectionnées
+            const defaultCategories = ['01:Reunion', '05:Formation', '03:Admin', '07:Absence'];
+            defaultCategories.forEach(function(category) {
+                console.log('Ajout ligne:', category);
+                addAdminLine(category);
+            });
+            console.log('Lignes créées, total:', $('#admin-lines tr').length);
+        });
+        
+        // Événement pour ajouter une nouvelle ligne vide
+        $('#add-admin-line').on('click', function() {
+            addAdminLine();  // Sans paramètre = ligne vide
+        });
+        
+        // Section 1 : Événements pour calculer le total quand le temps change
+        $(document).on('change', '.time-input-job', function() {
+            calculateTotalHours();
+        });
+        
+        // Section 2 : Événements pour calculer le total
+        $(document).on('change', '.time-input-other-job', function() {
+            calculateTotalHours();
+        });
+    });
+
+    // Trouver l'ID du département NF dans la liste des départements
+    function findNFDepartment() {
+        {% for dept_name, dept_id in depts %}
+            if ('{{ dept_name }}' === 'NF') {
+                nfDeptId = '{{ dept_id }}';
+                $('#admin_dept_id').val(nfDeptId);
+                return;
+            }
+        {% endfor %}
+        
+        // Si NF n'est pas trouvé, utiliser le premier département
+        {% if depts %}
+            nfDeptId = '{{ depts.0.1 }}';
+            $('#admin_dept_id').val(nfDeptId);
+        {% endif %}
+    }
+
+    // Charger les catégories de coût pour le département de l'utilisateur (Section 1)
+    function loadCostCatsForUser() {
+        {% if depts %}
+        const userDeptId = '{{ depts.0.1 }}';  // Premier département de l'utilisateur
+        
+        console.log('Chargement des catégories pour le département:', userDeptId);
+        
+        $.ajax({
+            url: '{% url "logsaver:get_cost_cats" %}',
+            method: 'POST',
+            data: {
+                'dept': userDeptId,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                console.log('Catégories reçues pour Section 1');
+                
+                // Extraire uniquement les <option> de la réponse
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(response, 'text/html');
+                const options = doc.querySelectorAll('option');
+                
+                let optionsHtml = '<option value="">-- Sélectionner --</option>';
+                let followUpOption = '';
+                
+                options.forEach(function(option) {
+                    if (option.value) {
+                        // Vérifier si c'est 01:Follow-up
+                        const isFollowUp = option.value.includes('01:Follow-up') || option.textContent.includes('01:Follow-up');
+                        
+                        if (isFollowUp) {
+                            // Stocker pour présélection
+                            followUpOption = option.value;
+                        }
+                        
+                        optionsHtml += `<option value="${option.value}">${option.textContent.trim()}</option>`;
+                    }
+                });
+                
+                // Remplir tous les sélecteurs de catégorie pour la Section 1
+                $('.costcat-select-job').each(function() {
+                    $(this).html(optionsHtml);
+                    
+                    // Pré-sélectionner 01:Follow-up si trouvé
+                    if (followUpOption) {
+                        $(this).val(followUpOption);
+                    }
+                });
+                
+                console.log('Nombre de sélecteurs mis à jour:', $('.costcat-select-job').length);
+                console.log('Catégorie par défaut:', followUpOption || 'Aucune');
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur lors du chargement des catégories de coût utilisateur:', error);
+                console.error('Status:', status);
+                console.error('Response:', xhr.responseText);
+            }
+        });
+        {% else %}
+        console.warn('Aucun département trouvé pour l\'utilisateur');
+        {% endif %}
+    }
+
+    // Charger les catégories de coût filtrées pour le département NF
+    // callback : fonction à appeler une fois les catégories chargées
+    function loadCostCatsForNF(callback) {
+        if (!nfDeptId) {
+            console.error('Département NF non trouvé');
+            return;
+        }
+
+        // Appel AJAX pour récupérer les costcats filtrées
+        $.ajax({
+            url: '{% url "logsaver:get_cost_cats" %}',
+            method: 'POST',
+            data: {
+                'dept': nfDeptId,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                // Parser la réponse HTML pour extraire les options
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(response, 'text/html');
+                const options = doc.querySelectorAll('option');
+                
+                costcatOptions = [];
+                options.forEach(function(option) {
+                    if (option.value) {
+                        costcatOptions.push({
+                            value: option.value,
+                            text: option.textContent.trim()
+                        });
+                    }
+                });
+                
+                // Mettre à jour toutes les lignes existantes
+                updateAllCostcatDropdowns();
+                
+                // Appeler le callback si fourni
+                if (callback && typeof callback === 'function') {
+                    callback();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur lors du chargement des catégories de coût:', error);
+            }
+        });
+    }
+
+    // Mettre à jour tous les dropdowns de catégories de coût
+    function updateAllCostcatDropdowns() {
+        $('.costcat-select').each(function() {
+            const currentValue = $(this).val();
+            $(this).empty();
+            $(this).append('<option value="">-- Sélectionner --</option>');
+            
+            costcatOptions.forEach(function(opt) {
+                $(this).append(`<option value="${opt.value}">${opt.text}</option>`);
+            }, this);
+            
+            if (currentValue) {
+                $(this).val(currentValue);
+            }
+            
+            // Rafraîchir selectpicker si utilisé
+            if ($(this).hasClass('selectpicker')) {
+                $(this).selectpicker('refresh');
+            }
+        });
+    }
+
+    // Ajouter une nouvelle ligne dans la grille
+    // preselectedCostcat : code de la catégorie à pré-sélectionner (ex: "01:Reunion")
+    function addAdminLine(preselectedCostcat) {
+        lineCounter++;
+        const lineId = `admin-line-${lineCounter}`;
+        
+        let costcatOptionsHtml = '<option value="">-- Sélectionner --</option>';
+        let matchFound = false;
+        costcatOptions.forEach(function(opt) {
+            // Vérifier si cette option doit être pré-sélectionnée
+            // On cherche si le texte ou la valeur contient le code recherché
+            const isSelected = preselectedCostcat && (
+                opt.text.includes(preselectedCostcat) || 
+                opt.value.includes(preselectedCostcat)
+            );
+            const selectedAttr = isSelected ? 'selected' : '';
+            if (isSelected) {
+                matchFound = true;
+                console.log('Catégorie pré-sélectionnée:', preselectedCostcat, '→', opt.text);
+            }
+            costcatOptionsHtml += `<option value="${opt.value}" ${selectedAttr}>${opt.text}</option>`;
+        });
+        
+        if (preselectedCostcat && !matchFound) {
+            console.warn('Catégorie non trouvée:', preselectedCostcat, 'dans', costcatOptions.length, 'options');
+        }
+        
+        const newLine = `
+            <tr id="${lineId}" data-line-id="${lineCounter}">
+                <td>
+                    <select class="form-control costcat-select" name="costcat_${lineCounter}" id="costcat_${lineCounter}">
+                        ${costcatOptionsHtml}
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control time-input" name="time_${lineCounter}" id="time_${lineCounter}">
+                        <option value="00:00">--:--</option>
+                        <option value="00:15">00:15</option>
+                        <option value="00:30">00:30</option>
+                        <option value="00:45">00:45</option>
+                        <option value="01:00">01:00</option>
+                        <option value="01:15">01:15</option>
+                        <option value="01:30">01:30</option>
+                        <option value="01:45">01:45</option>
+                        <option value="02:00">02:00</option>
+                        <option value="02:15">02:15</option>
+                        <option value="02:30">02:30</option>
+                        <option value="02:45">02:45</option>
+                        <option value="03:00">03:00</option>
+                        <option value="03:15">03:15</option>
+                        <option value="03:30">03:30</option>
+                        <option value="03:45">03:45</option>
+                        <option value="04:00">04:00</option>
+                        <option value="04:15">04:15</option>
+                        <option value="04:30">04:30</option>
+                        <option value="04:45">04:45</option>
+                        <option value="05:00">05:00</option>
+                        <option value="05:15">05:15</option>
+                        <option value="05:30">05:30</option>
+                        <option value="05:45">05:45</option>
+                        <option value="06:00">06:00</option>
+                        <option value="06:15">06:15</option>
+                        <option value="06:30">06:30</option>
+                        <option value="06:45">06:45</option>
+                        <option value="07:00">07:00</option>
+                        <option value="07:15">07:15</option>
+                        <option value="07:30">07:30</option>
+                        <option value="07:45">07:45</option>
+                        <option value="08:00">08:00</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control" name="comment_${lineCounter}" 
+                           id="comment_${lineCounter}" placeholder="Commentaire">
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-line" data-line-id="${lineCounter}">
+                        <span class="glyphicon glyphicon-trash"></span>
+                    </button>
+                </td>
+            </tr>
+        `;
+        
+        $('#admin-lines').append(newLine);
+        
+        // Événement pour supprimer la ligne
+        $(`#${lineId} .remove-line`).on('click', function() {
+            removeLine($(this).data('line-id'));
+        });
+        
+        // Événement pour calculer le total quand le temps change
+        $(`#time_${lineCounter}`).on('change', calculateTotalHours);
+    }
+
+    // Supprimer une ligne
+    function removeLine(lineId) {
+        $(`#admin-line-${lineId}`).remove();
+        calculateTotalHours();
+    }
+
+    // Convertir HH:MM en heures décimales
+    function timeToDecimal(timeStr) {
+        if (!timeStr || timeStr === '00:00') return 0;
+        const parts = timeStr.split(':');
+        const hours = parseInt(parts[0]) || 0;
+        const minutes = parseInt(parts[1]) || 0;
+        return hours + (minutes / 60);
+    }
+
+    // Section 2 : Ajouter une ligne "Autres Jobs"
+    function addOtherJobLine() {
+        console.log('Début addOtherJobLine()');
+        otherJobLineCounter++;
+        const lineId = `other-job-line-${otherJobLineCounter}`;
+        console.log('Line ID:', lineId);
+        
+        // Créer les options de temps (identique aux autres sections)
+        const timeOptions = `
+            <option value="00:00">--:--</option>
+            <option value="00:15">00:15</option>
+            <option value="00:30">00:30</option>
+            <option value="00:45">00:45</option>
+            <option value="01:00">01:00</option>
+            <option value="01:15">01:15</option>
+            <option value="01:30">01:30</option>
+            <option value="01:45">01:45</option>
+            <option value="02:00">02:00</option>
+            <option value="02:15">02:15</option>
+            <option value="02:30">02:30</option>
+            <option value="02:45">02:45</option>
+            <option value="03:00">03:00</option>
+            <option value="03:15">03:15</option>
+            <option value="03:30">03:30</option>
+            <option value="03:45">03:45</option>
+            <option value="04:00">04:00</option>
+            <option value="04:15">04:15</option>
+            <option value="04:30">04:30</option>
+            <option value="04:45">04:45</option>
+            <option value="05:00">05:00</option>
+            <option value="05:15">05:15</option>
+            <option value="05:30">05:30</option>
+            <option value="05:45">05:45</option>
+            <option value="06:00">06:00</option>
+            <option value="06:15">06:15</option>
+            <option value="06:30">06:30</option>
+            <option value="06:45">06:45</option>
+            <option value="07:00">07:00</option>
+            <option value="07:15">07:15</option>
+            <option value="07:30">07:30</option>
+            <option value="07:45">07:45</option>
+            <option value="08:00">08:00</option>
+        `;
+        
+        const newLine = `
+            <tr id="${lineId}" data-line-id="${otherJobLineCounter}">
+                <td>
+                    <select class="form-control client-select-other" name="client_other_${otherJobLineCounter}" 
+                            id="client_other_${otherJobLineCounter}" data-line="${otherJobLineCounter}">
+                        <option value="">-- Client --</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control job-select-other" name="job_other_${otherJobLineCounter}" 
+                            id="job_other_${otherJobLineCounter}" data-line="${otherJobLineCounter}">
+                        <option value="">-- Job --</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control costcat-select-other" name="costcat_other_${otherJobLineCounter}" 
+                            id="costcat_other_${otherJobLineCounter}">
+                        <option value="">-- Catégorie --</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control time-input-other-job" name="time_other_${otherJobLineCounter}" 
+                            id="time_other_${otherJobLineCounter}">
+                        ${timeOptions}
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control" name="comment_other_${otherJobLineCounter}" 
+                           id="comment_other_${otherJobLineCounter}" placeholder="Commentaire">
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-other-job-line" data-line-id="${otherJobLineCounter}">
+                        <span class="glyphicon glyphicon-trash"></span>
+                    </button>
+                </td>
+            </tr>
+        `;
+        
+        $('#other-jobs-lines').append(newLine);
+        
+        // Peupler le dropdown client
+        populateClients(otherJobLineCounter);
+        
+        // Charger les catégories pour cette ligne
+        loadCostCatsForOtherJob(otherJobLineCounter);
+        
+        // Événement en cascade : Client → Job
+        $(`#client_other_${otherJobLineCounter}`).on('change', function() {
+            const lineId = $(this).data('line');
+            const client = $(this).val();
+            populateJobsForClient(lineId, client);
+        });
+        
+        // Événement pour supprimer la ligne
+        $(`#${lineId} .remove-other-job-line`).on('click', function() {
+            removeOtherJobLine($(this).data('line-id'));
+        });
+        
+        console.log('Ligne ajoutée avec succès:', lineId);
+    }
+
+    // Supprimer une ligne "Autres Jobs"
+    function removeOtherJobLine(lineId) {
+        $(`#other-job-line-${lineId}`).remove();
+        calculateTotalHours();
+    }
+
+    // Peupler le dropdown Client
+    function populateClients(lineId) {
+        let optionsHtml = '<option value="">-- Client --</option>';
+        
+        // Construire depuis le template Django
+        {% for client in clients %}
+        optionsHtml += `<option value="{{ client.client }}">{{ client.client }}</option>`;
+        {% endfor %}
+        
+        $(`#client_other_${lineId}`).html(optionsHtml);
+    }
+
+    // Peupler le dropdown Job directement en fonction du Client (sans Projet)
+    function populateJobsForClient(lineId, client) {
+        const $jobSelect = $(`#job_other_${lineId}`);
+        $jobSelect.html('<option value="">-- Job --</option>');
+        
+        if (!client) return;
+        
+        console.log('Chargement des jobs pour client:', client);
+        
+        // Récupérer directement tous les jobs pour ce client via une requête custom
+        $.ajax({
+            url: '{% url "logsaver:get_jobs" %}',
+            method: 'POST',
+            data: {
+                'client': client,
+                'project': '',  // Vide pour récupérer tous les jobs du client
+                'show_title': 'true',  // Demander l'affichage du titre
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                console.log('Jobs reçus pour client avec titres');
+                
+                // Parser la réponse pour extraire les jobs
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(response, 'text/html');
+                const options = doc.querySelectorAll('option');
+                
+                // Construire les options avec number comme value et title comme texte affiché
+                let optionsHtml = '<option value="">-- Job --</option>';
+                
+                options.forEach(function(option) {
+                    if (option.value) {
+                        const number = option.value;
+                        const title = option.getAttribute('data-title') || option.textContent.trim();
+                        const client = option.getAttribute('data-client');
+                        
+                        // value = number, text = title
+                        optionsHtml += `<option value="${number}" data-title="${title}" data-client="${client}">${title}</option>`;
+                    }
+                });
+                
+                $jobSelect.html(optionsHtml);
+                console.log('Nombre de jobs chargés:', options.length);
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur lors du chargement des jobs:', error);
+                console.error('Response:', xhr.responseText);
+            }
+        });
+    }
+
+
+    // Charger les catégories de coût pour une ligne "Autres Jobs"
+    function loadCostCatsForOtherJob(lineId) {
+        {% if depts %}
+        const userDeptId = '{{ depts.0.1 }}';
+        
+        $.ajax({
+            url: '{% url "logsaver:get_cost_cats" %}',
+            method: 'POST',
+            data: {
+                'dept': userDeptId,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(response, 'text/html');
+                const options = doc.querySelectorAll('option');
+                
+                let optionsHtml = '<option value="">-- Catégorie --</option>';
+                options.forEach(function(option) {
+                    if (option.value) {
+                        optionsHtml += `<option value="${option.value}">${option.textContent.trim()}</option>`;
+                    }
+                });
+                
+                $(`#costcat_other_${lineId}`).html(optionsHtml);
+            }
+        });
+        {% endif %}
+    }
+
+    // Calculer le total des heures (Section 1 + Section 2 + Section 3)
+    function calculateTotalHours() {
+        let totalHours = 0;
+        
+        // Section 1 : Mes Jobs (RDP/Owner)
+        $('#my-jobs-lines tr').each(function() {
+            const timeStr = $(this).find('.time-input-job').val();
+            totalHours += timeToDecimal(timeStr);
+        });
+        
+        // Section 2 : Autres Jobs (Contributeur)
+        $('#other-jobs-lines tr').each(function() {
+            const timeStr = $(this).find('.time-input-other-job').val();
+            totalHours += timeToDecimal(timeStr);
+        });
+        
+        // Section 3 : Temps Administratifs
+        $('#admin-lines tr').each(function() {
+            const timeStr = $(this).find('.time-input').val();
+            totalHours += timeToDecimal(timeStr);
+        });
+        
+        // Mettre à jour l'affichage
+        $('#total_hours').text(totalHours.toFixed(2));
+        
+        const remaining = Math.max(0, 40 - totalHours);
+        $('#remaining_hours').text(remaining.toFixed(2));
+        
+        // Changer la couleur si on dépasse 40h
+        if (totalHours > 40) {
+            $('#total_hours').parent().removeClass('alert-info').addClass('alert-danger');
+            $('#remaining_hours').parent().removeClass('alert-warning').addClass('alert-danger');
+        } else {
+            $('#total_hours').parent().removeClass('alert-danger').addClass('alert-info');
+            $('#remaining_hours').parent().removeClass('alert-danger').addClass('alert-warning');
+        }
+        
+        return totalHours;
+    }
+
+    // Bouton "ENREGISTRER TOUT"
+    $('#save_all_btn').on('click', function() {
+        // 1. Vérifier que les dates sont renseignées EN PREMIER
+        const startDate = $('#start_date').val();
+        const endDate = $('#end_date').val();
+        
+        if (!startDate || !endDate) {
+            alert('⚠️ Veuillez renseigner les dates de début et de fin avant d\'enregistrer.');
+            return;
+        }
+        
+        // 2. Vérifier le total des heures
+        const totalHours = calculateTotalHours();
+        
+        if (totalHours > 40) {
+            alert('⚠️ ATTENTION : Le total dépasse 40 heures !\n\nMaximum autorisé : 40h par semaine.');
+            return;
+        }
+        
+        if (totalHours === 0) {
+            alert('⚠️ Aucune heure saisie.\n\nVeuillez remplir au moins une ligne avec du temps.');
+            return;
+        }
+        
+        // Section 1 : Collecter les temps sur Mes Jobs (RDP/Owner)
+        const section1Lines = [];
+        $('#my-jobs-lines tr').each(function() {
+            const flowrJobId = $(this).data('flowr-job-id');
+            const jobNumber = $(this).data('job-number');
+            const client = $(this).find('td:eq(0)').text().trim();
+            const title = $(this).find('td:eq(1)').text().trim();
+            const costcat = $(this).find(`#costcat_job_${flowrJobId}`).val();
+            const time = $(this).find(`#time_job_${flowrJobId}`).val();
+            const comment = $(this).find(`#comment_job_${flowrJobId}`).val();
+            
+            // Ne sauvegarder que les lignes avec du temps saisi ET une catégorie sélectionnée
+            if (time && time !== '00:00' && costcat) {
+                section1Lines.push({
+                    flowr_job_id: flowrJobId,
+                    job_number: jobNumber,
+                    client: client,
+                    title: title,
+                    project: '',
+                    costcat: costcat,
+                    time: time,
+                    comment: comment
+                });
+            }
+        });
+        
+        // Section 2 : Collecter les temps sur Autres Jobs (Contributeur)
+        const section2Lines = [];
+        $('#other-jobs-lines tr').each(function() {
+            const lineId = $(this).data('line-id');
+            const client = $(`#client_other_${lineId}`).val();
+            const jobNumber = $(`#job_other_${lineId} option:selected`).val();
+            const jobTitle = $(`#job_other_${lineId} option:selected`).text();
+            const costcat = $(`#costcat_other_${lineId}`).val();
+            const time = $(`#time_other_${lineId}`).val();
+            const comment = $(`#comment_other_${lineId}`).val();
+            
+            // Ne sauvegarder que les lignes complètes
+            if (client && jobNumber && costcat && time && time !== '00:00') {
+                section2Lines.push({
+                    client: client,
+                    job_number: jobNumber,
+                    title: jobTitle,
+                    project: '',
+                    costcat: costcat,
+                    time: time,
+                    comment: comment,
+                    flowr_job_id: null
+                });
+            }
+        });
+        
+        // Section 3 : Collecter les temps administratifs
+        const section3Lines = [];
+        $('#admin-lines tr').each(function() {
+            const lineId = $(this).data('line-id');
+            const costcat = $(this).find(`#costcat_${lineId}`).val();
+            const time = $(this).find(`#time_${lineId}`).val();
+            const comment = $(this).find(`#comment_${lineId}`).val();
+            
+            // Ne sauvegarder que les lignes avec une catégorie sélectionnée ET du temps
+            if (costcat && time && time !== '00:00') {
+                section3Lines.push({
+                    costcat: costcat,
+                    time: time,  // Format HH:MM
+                    comment: comment
+                });
+            }
+        });
+        
+        // Vérifier qu'au moins une ligne est remplie
+        if (section1Lines.length === 0 && section2Lines.length === 0 && section3Lines.length === 0) {
+            alert('⚠️ Aucune ligne de temps valide.\n\nVeuillez saisir au moins une ligne avec catégorie et temps.');
+            return;
+        }
+        
+        // Préparer les données pour l'envoi
+        const dataToSave = {
+            start_date: startDate,
+            end_date: endDate,
+            section1_lines: section1Lines,
+            section2_lines: section2Lines,
+            section3_lines: section3Lines
+        };
+        
+        console.log('Données à sauvegarder:', dataToSave);
+        
+        // Désactiver le bouton pendant la sauvegarde
+        $('#save_all_btn').prop('disabled', true).text('Sauvegarde en cours...');
+        
+        // Appel AJAX pour sauvegarder
+        $.ajax({
+            url: '{% url "bulk_entry:save_bulk_logs" %}',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(dataToSave),
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                console.log('Réponse serveur:', response);
+                
+                // Afficher les erreurs s'il y en a
+                if (response.errors && response.errors.length > 0) {
+                    console.error('Erreurs de sauvegarde:', response.errors);
+                    alert('⚠️ Erreurs lors de la sauvegarde:\n\n' + response.errors.join('\n'));
+                }
+                
+                if (response.success) {
+                    // Afficher le message de succès
+                    alert(`✅ Succès !\n\n${response.message}\n\nTotal: ${totalHours}h\nSection 1: ${section1Lines.length}\nSection 2: ${section2Lines.length}\nSection 3: ${section3Lines.length}`);
+                    
+                    // Désactiver tous les champs de saisie pour éviter la re-soumission
+                    $('input[type="date"]').prop('disabled', true);
+                    $('.costcat-select-job, .time-input-job, input[type="text"]').prop('disabled', true);
+                    $('.costcat-select-other, .time-input-other-job').prop('disabled', true);
+                    $('.costcat-select, .time-input').prop('disabled', true);
+                    
+                    // Désactiver les boutons d'ajout/suppression
+                    $('#add-other-job-line, #add-admin-line').prop('disabled', true).addClass('disabled');
+                    $('.remove-line, .remove-other-job-line').prop('disabled', true);
+                    
+                    // Changer le bouton d'enregistrement
+                    $('#save_all_btn')
+                        .removeClass('btn-success')
+                        .addClass('btn-default')
+                        .prop('disabled', true)
+                        .html('<span class="glyphicon glyphicon-ok"></span> ENREGISTRÉ');
+                    
+                } else {
+                    alert(`❌ Erreur !\n\n${response.error || response.message}`);
+                    // Réactiver le bouton en cas d'erreur
+                    $('#save_all_btn').prop('disabled', false).html('<span class="glyphicon glyphicon-floppy-disk"></span> ENREGISTRER TOUT');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur AJAX:', error);
+                console.error('Response:', xhr.responseText);
+                
+                let errorMsg = 'Erreur lors de la sauvegarde.';
+                try {
+                    const errorData = JSON.parse(xhr.responseText);
+                    errorMsg = errorData.error || errorData.message || errorMsg;
+                } catch(e) {
+                    errorMsg += '\n\n' + xhr.responseText;
+                }
+                
+                alert('❌ ' + errorMsg);
+                
+                // Réactiver le bouton
+                $('#save_all_btn').prop('disabled', false).html('<span class="glyphicon glyphicon-floppy-disk"></span> ENREGISTRER TOUT');
+            }
+        });
+    });
+</script>
+
+{% endblock %}
+

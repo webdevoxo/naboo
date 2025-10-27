@@ -1,0 +1,23 @@
+-- Fichier d'exemple pour users.sql
+-- Format attendu : INSERT INTO users VALUES (id, 'username', autres_champs...);
+-- Seuls les deux premiers champs (id, username) sont utilisés pour le mapping
+
+INSERT INTO users VALUES (1, 'john.doe', 'john.doe@example.com', '2020-01-01', 'active');
+INSERT INTO users VALUES (2, 'jane.smith', 'jane.smith@example.com', '2020-02-15', 'active');
+INSERT INTO users VALUES (3, 'bob.martin', 'bob.martin@example.com', '2020-03-20', 'active');
+INSERT INTO users VALUES (4, 'alice.johnson', 'alice.johnson@example.com', '2020-04-10', 'active');
+INSERT INTO users VALUES (5, 'charlie.brown', 'charlie.brown@example.com', '2020-05-05', 'inactive');
+
+-- La commande create_user_mappings va :
+-- 1. Parser ce fichier avec regex : r'\((\d+),\s*\'([^\']+)\','
+-- 2. Extraire les paires (id, username)
+-- 3. Chercher les utilisateurs Django correspondants (case-insensitive)
+-- 4. Créer les enregistrements UserMapping
+
+-- Résultat attendu :
+-- john.doe (Django) → flowr:1 (john.doe)
+-- jane.smith (Django) → flowr:2 (jane.smith)
+-- etc.
+
+
+

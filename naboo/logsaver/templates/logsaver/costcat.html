@@ -1,0 +1,8 @@
+<select class="selectpicker form-control" data-live-search="true"
+        id="costcat_sel" title="COST CATEGORY">
+    {% for costcat in costcats %}
+        <option value="{{ costcat.name }}">
+        	{{ costcat.name }}
+        </option>
+    {% endfor %}
+</select>

@@ -1,0 +1,9 @@
+asgiref==3.9.1
+Django==5.2.6
+pyasn1==0.6.1
+pyasn1_modules==0.4.2
+PyJWT==2.10.1
+pyldap==3.0.0.post1
+PyMySQL==1.1.2
+python-ldap==3.4.4
+sqlparse==0.5.3

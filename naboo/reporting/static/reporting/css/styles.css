@@ -1,0 +1,69 @@
+nav {
+	border-radius:0 !important;
+	background-color: #303333 !important;
+}
+
+nav a {
+	font-size: 15px;
+}
+
+.form-control, .head-label {
+	min-width: 150px !important;
+}
+
+.table-hover tbody tr:hover td, .table-hover tbody tr:hover th {
+  background-color: lightblue;
+}
+
+td{
+	max-width: 200px;
+	word-wrap: break-word;
+	font-size: 13px;
+}
+
+.total {
+	border-bottom: : 1px;
+	border-bottom-style: solid; 
+}
+
+.vcenter {
+	height: 25%;
+    width: 99%;
+    
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    
+    margin: auto;
+    text-align: center; 
+}
+
+.page_is:hover {
+    cursor: pointer;
+}
+
+.page_is_active{
+	background: #ccc !important;
+}
+
+#hidden {
+	display: none;
+}
+
+.table-responsive{
+	min-height: 500px !important;
+}
+
+.limited{
+	width: 30px !important;
+}
+
+.limited_xtra{
+	width: 200px !important;
+}
+
+.limited_xtra2{
+	width: 400px !important;
+}

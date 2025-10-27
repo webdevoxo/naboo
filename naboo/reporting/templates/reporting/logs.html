@@ -1,0 +1,135 @@
+{% for log in logs %}
+    {% if log %}
+        {% if not log.total %}
+            <tr>
+        {% else %}
+            <tr class="total">
+        {% endif %}
+            <td class="limited">
+                {% if not log.total %}
+                    {{ log.name }}
+                {% else %}
+                    <strong>
+                        {{ log.user_is }} has {{ log.entries }}
+                        {% if log.entries == 1 %}
+                            log
+                        {% else %}
+                            logs
+                        {% endif %}
+                    </strong>
+                {% endif %}
+            </td>
+
+<!--            <td class="limited_xtra">-->
+<!--                {{ log.company }}-->
+<!--            </td>-->
+
+<!--            <td class="limited_xtra">-->
+<!--                {{ log.quote_issuer }}-->
+<!--            </td>-->
+            
+            <td class="limited_xtra">
+                {{ log.client }}
+            </td>
+
+            <td class="limited_xtra2">
+                {{ log.project }}
+            </td>
+
+            {% comment %} <td class="limited">
+                {{ log.p_team }}
+            </td> {% endcomment %}
+
+            <td class="text-center limited">
+                {{ log.user }}
+            </td>
+
+            <td class="text-center limited">
+                {{ log.costcat }}
+            </td>
+
+            {% comment %} <td class="text-center limited">
+                {{ log.version }}
+            </td> {% endcomment %}
+
+            <td class="limited_xtra2">
+                {{ log.job }}
+            </td>
+
+            <td class="limited_xtra2">
+                {{ log.code_affaire }}
+            </td>
+            
+            <td class="limited_xtra2">
+                {{ log.title }}
+            </td>
+
+            <td class="limited_xtra">
+                {% if '<Undefined>' not in log.description %}
+                    {% if log.description|slice:":4" == 'http' %}
+                        <a href="{{ log.description }}" target="_blank">
+                            {{ log.description | linebreaks }}
+                        </a>
+                    {% else %}
+                        {{ log.description | linebreaks }}
+                    {% endif %}
+                {% endif %}
+            </td>
+
+            <td class="text-center limited">
+                {% if not log.total %}
+                    {{ log.start }}
+                {% else %}
+                    <strong>
+                        {{ log.expected }}
+                    </strong>
+                {% endif %}
+            </td>
+
+            <td class="text-center limited">
+                {% if not log.total %}
+                    {{ log.end }}
+                {% else %}
+                    {% if log.diff < 0 and log.time_diff != '00:00' %}
+                        <strong class="text-danger">
+                            {{ log.time_diff }}
+                        </strong>
+                    {% else %}
+                        <strong class="text-success">
+                            {{ log.time_diff }}
+                        </strong>
+                    {% endif %}
+                {% endif %}
+            </td>
+
+
+            <td class="text-center limited">
+                {% if not log.total %}
+                    {% if 'DEPUIS FLOWR' not in log.description %}
+                    <a href="{% url 'reporting:updatelog' log.idx %}">
+                    {% else %}
+                    <a href="#">
+                    {% endif %}
+                        {{ log.bt }}
+                    </a>
+                {% else %}
+                    <strong>
+                        {{ log.total }}
+                    </strong>
+                {% endif %}
+            </td>
+        </tr>
+    {% endif %}
+{% endfor %}
+        <tr>
+            <td>
+                <strong>TOTAL</strong>
+            </td>
+            {% for i in 'xxxxxxxxxx' %}
+            <td></td>
+            {% endfor %}
+            <td>
+                <strong>{{day_total}}</strong>
+            </td>
+        </tr>
+

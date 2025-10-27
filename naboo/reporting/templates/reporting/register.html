@@ -1,0 +1,107 @@
+{% extends 'reporting/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid text-center vcenter">
+    <div class="row">
+        <div class="col-md-3"></div>
+
+        <div class="col-md-6">
+            <form action="" class="form-horizontal" method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <span class="text-danger">
+                        {{ form2_err.company.errors }}
+                    </span>
+
+                    <div class="control-label col-md-5">
+                        {{ usercom.company.label_tag }}
+                    </div>
+
+                    <div class="col-md-3">
+                        {{ usercom.company }}
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                     <span class="text-danger">
+                        {{ form3_err.deptid.errors }}
+                    </span>
+
+                    <div class="control-label col-md-5">
+                        {{ dept_user.deptid.label_tag }}
+                    </div>
+
+                    <div class="col-md-3">
+                        {{ dept_user.deptid }}
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <span class="text-danger">
+                        {{ form_err.username.errors }}
+                    </span>
+
+                    <label class="control-label col-md-5"
+                           for="{{ id_for_label }}">
+                        {{ form.username.label_tag }}
+                    </label>
+
+                    <div class="col-md-3">
+                        <input class="form-control"
+                               name="{{ form.username.html_name}}"
+                               id="{{ form.username.auto_id }}" type="text">
+                    </div>
+                </div>
+
+               <!--  <div class="form-group">
+                     <span class="text-danger">
+                        {{ form_err.password2.errors }}
+                     </span>
+
+                    <label class="control-label col-md-5"
+                           for="{{ id_for_label }}">
+                            {{ form.password1.label_tag }}
+                    </label>
+
+                    <div class="col-md-3">
+                        <span class="text-info">
+                        </span>
+                        <input class="form-control"
+                               name="{{ form.password1.html_name}}"
+                               id="{{ form.password1.auto_id }}" type="password">
+                    </div>
+                </div>
+
+                 <div class="form-group">
+                    <label class="control-label col-md-5"
+                           for="{{ id_for_label }}">
+                        {{ form.password2.label_tag }}
+                    </label>
+
+                    <div class="col-md-3">
+                        <input class="form-control"
+                               name="{{ form.password2.html_name}}"
+                               id="{{ form.password2.auto_id }}" type="password">
+                    </div>
+                </div> -->
+
+                <div class="form-group">
+                    <div class="col-md-offset-5 col-md-3">
+                        <button type="submit" class="btn btn-primary">
+                            Sign Up
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="col-md-3"></div>
+    </div>
+</div>
+
+{% endblock %}
