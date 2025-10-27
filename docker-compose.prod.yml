@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Django application with uWSGI
+  naboo:
+    build: .
+    container_name: naboo-app
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+      - ./naboo:/app
+    env_file:
+      - .env
+    networks:
+      - naboo-network
+    restart: unless-stopped
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: naboo-nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_volume:/app/staticfiles:ro
+      - media_volume:/app/media:ro
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    depends_on:
+      - naboo
+    networks:
+      - naboo-network
+    restart: unless-stopped
+
+volumes:
+  static_volume:
+  media_volume:
+
+networks:
+  naboo-network:
+    driver: bridge
