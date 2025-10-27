@@ -99,10 +99,10 @@ DATABASES = {
         'PASSWORD': os.environ['DB_PASSWORD'],
     },
     'flowr_db': {
-        'ENGINE': os.environ['FLOWR_DB_ENGINE'],
+        'ENGINE': os.environ['DB_ENGINE'],
         'NAME': os.environ['FLOWR_DB_NAME'],
         'HOST': os.environ['FLOWR_DB_HOST'],
-        'PORT': os.environ['FLOWR_DB_PORT'],
+        'PORT': os.environ['DB_PORT'],
         'USER': os.environ['FLOWR_DB_USER'],
         'PASSWORD': os.environ['FLOWR_DB_PASSWORD'],
     }
