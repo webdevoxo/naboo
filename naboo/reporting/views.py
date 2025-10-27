@@ -341,7 +341,7 @@ ORDER BY JobLogs.USER, JobLogs.START, JobLogs.COSTCAT'''.format(null_ver,
 
     else:
         logs = Joblogs.objects.raw(sql_depts, params)
-
+    
     def process_log(log_queue, logs_list_app):
         """
         Worker thread to work on multple items from logs
@@ -439,7 +439,7 @@ ORDER BY JobLogs.USER, JobLogs.START, JobLogs.COSTCAT'''.format(null_ver,
     # Make sure all threads are getting killed.
     for t in threads:
         t.join()
-
+    
     return logs_list
 
 

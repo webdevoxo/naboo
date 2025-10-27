@@ -32,6 +32,6 @@ urlpatterns = [
     # For paths that require regular expressions for dynamic parts, use re_path()
     # and provide a clean regex.
     # A cleaner way is to use a path converter for 'pk'.
-    path('update_logs/<int:pk>/', login_required(views.UpdateLog.as_view()), name='updatelog'),
-    path('deletelog/<int:pk>/', login_required(views.DeleteLog.as_view()), name='deletelog'),
+    path('update_logs/<str:pk>/', login_required(views.UpdateLog.as_view()), name='updatelog'),
+    path('deletelog/<str:pk>/', login_required(views.DeleteLog.as_view()), name='deletelog'),
 ]

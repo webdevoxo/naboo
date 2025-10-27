@@ -164,13 +164,16 @@ Réponse JSON (succès/erreur)
 - [x] Calcul automatique du total (max 40h)
 - [x] Validation frontend
 - [x] Collecte des données en JavaScript
+- [x] Vue backend `save_bulk_logs()` - IMPLÉMENTÉE
+- [x] Sauvegarde dans JobLogs - FONCTIONNELLE
+- [x] Gestion des erreurs - IMPLÉMENTÉE
+- [x] Messages de confirmation/erreur - IMPLÉMENTÉS
 
-### **🚧 À faire**
-- [ ] Vue backend `save_bulk_logs()`
-- [ ] Sauvegarde dans JobLogs
-- [ ] Gestion des erreurs
-- [ ] Messages de confirmation/erreur
+### **🚧 Tests à faire**
 - [ ] Tests unitaires
+- [ ] Test de sauvegarde Section 1 (Mes Jobs)
+- [ ] Test de sauvegarde Section 2 (Autres Jobs)
+- [ ] Test de sauvegarde Section 3 (Temps Admin)
 
 ---
 
