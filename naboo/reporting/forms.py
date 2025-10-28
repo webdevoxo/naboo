@@ -60,13 +60,17 @@ class HeaderSelectForm(forms.ModelForm):
 
 
 class CompanySelectForm(forms.ModelForm):
-    company = forms.MultipleChoiceField(choices=Company.get_dropdown_data(),
+    company = forms.MultipleChoiceField(choices=[],  # Initial empty choices
                                      widget=widgets.SelectMultiple(attrs={
                                          'class': 'selectpicker',
                                          'title': 'Société',
                                          'data-live-search': 'true',
                                          'data-width': "100px",
                                      }))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['company'].choices = Company.get_dropdown_data()
 
     class Meta:
         model = Company

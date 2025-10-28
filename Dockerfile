@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y \
     pkg-config \
     libldap2-dev \
     libsasl2-dev \
+    iputils-ping \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first (for caching)
