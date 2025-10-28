@@ -28,13 +28,17 @@ def get_issuers():
 
 
 class IssuerSelectForm(forms.Form):
-    quote_issuer = forms.MultipleChoiceField(choices=get_issuers(), 
+    quote_issuer = forms.MultipleChoiceField(choices=[],  # Initial empty choices
                                              widget=widgets.SelectMultiple(attrs={
                                                 'class': 'selectpicker',
                                                 'title': 'Quote Issuer',
                                                 'data-live-search': 'true',
                                                 'data-width': "100px"
                                             }))
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['quote_issuer'].choices = get_issuers()
 
 
 class HeaderSelectForm(forms.ModelForm):
