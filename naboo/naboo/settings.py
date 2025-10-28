@@ -32,6 +32,9 @@ DEBUG = os.environ['DJANGO_DEBUG'].lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = os.environ['DJANGO_ALLOWED_HOSTS'].split(',')
 
+# CSRF trusted origins (required for Django 4.0+)
+CSRF_TRUSTED_ORIGINS = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS') else []
+
 
 # Application definition
 
