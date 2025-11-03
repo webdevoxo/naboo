@@ -5,22 +5,26 @@ from django.contrib import admin
 from .models import JobRelation, FlowrJob
 
 
-@admin.register(FlowrJob)
-class FlowrJobAdmin(admin.ModelAdmin):
-    """Admin interface for Flowr jobs (read-only)"""
-    
-    list_display = ('id', 'job_number', 'name', 'status', 'state', 'creator', 'created', 'modified')
-    list_filter = ('state', 'status', 'created')
-    search_fields = ('id', 'job_number', 'name', 'creator')
-    readonly_fields = ('id', 'job_number', 'name', 'status', 'state', 'creator', 'created', 'modified')
-    
-    def has_add_permission(self, request):
-        """Flowr jobs are read-only from Django admin"""
-        return False
-    
-    def has_delete_permission(self, request, obj=None):
-        """Flowr jobs are read-only from Django admin"""
-        return False
+# FlowrJob admin disabled due to MariaDB 10.0.22 compatibility issues
+# The old flowr_db server doesn't meet Django 5.2's minimum requirement (MariaDB 10.5+)
+# FlowrJob data can still be accessed via JobRelation's cross-database methods
+
+# @admin.register(FlowrJob)
+# class FlowrJobAdmin(admin.ModelAdmin):
+#     """Admin interface for Flowr jobs (read-only)"""
+#     
+#     list_display = ('id', 'job_number', 'name', 'status', 'state', 'creator', 'created', 'modified')
+#     list_filter = ('state', 'status', 'created')
+#     search_fields = ('id', 'job_number', 'name', 'creator')
+#     readonly_fields = ('id', 'job_number', 'name', 'status', 'state', 'creator', 'created', 'modified')
+#     
+#     def has_add_permission(self, request):
+#         """Flowr jobs are read-only from Django admin"""
+#         return False
+#     
+#     def has_delete_permission(self, request, obj=None):
+#         """Flowr jobs are read-only from Django admin"""
+#         return False
 
 
 @admin.register(JobRelation)

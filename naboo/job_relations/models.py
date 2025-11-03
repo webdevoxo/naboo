@@ -1,6 +1,8 @@
 """
 Models for cross-database job relations between naboo_staging and flowr_db
 """
+import os
+import pymysql
 from django.db import models, connections
 from django.contrib.auth.models import User
 
@@ -41,31 +43,56 @@ class FlowrJob(models.Model):
 class JobRelationManager(models.Manager):
     """Custom manager for cross-database job operations"""
     
+    def _get_flowr_connection(self):
+        """Get direct PyMySQL connection to flowr_db (supports MariaDB 10.0+)"""
+        try:
+            return pymysql.connect(
+                host=os.environ.get('DB_HOST', 'localhost'),
+                port=int(os.environ.get('DB_PORT', 3306)),
+                user=os.environ.get('FLOWR_DB_USER', ''),
+                password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                database=os.environ.get('FLOWR_DB_NAME', ''),
+                charset='utf8mb4',
+            )
+        except Exception as e:
+            print(f"Error connecting to flowr_db: {e}")
+            return None
+    
     def get_flowr_job(self, flowr_job_id):
-        """Get flowr job data by ID"""
+        """Get flowr job data by ID using direct PyMySQL connection"""
         if not flowr_job_id:
             return None
+        
+        connection = self._get_flowr_connection()
+        if not connection:
+            return None
+        
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("""
-                    SELECT id, creator, status, state, name, job_number, created, modified
-                    FROM job 
-                    WHERE id = %s
-                """, [flowr_job_id])
-                row = cursor.fetchone()
-                if row:
-                    return {
-                        'id': row[0],
-                        'creator': row[1],
-                        'status': row[2],
-                        'state': row[3],
-                        'name': row[4],
-                        'job_number': row[5],
-                        'created': row[6],
-                        'modified': row[7]
-                    }
+            cursor = connection.cursor()
+            cursor.execute("""
+                SELECT id, creator, status, state, name, job_number, created, modified
+                FROM job 
+                WHERE id = %s
+            """, [flowr_job_id])
+            row = cursor.fetchone()
+            cursor.close()
+            connection.close()
+            
+            if row:
+                return {
+                    'id': row[0],
+                    'creator': row[1],
+                    'status': row[2],
+                    'state': row[3],
+                    'name': row[4],
+                    'job_number': row[5],
+                    'created': row[6],
+                    'modified': row[7]
+                }
         except Exception as e:
             print(f"Error fetching flowr job: {e}")
+            if connection:
+                connection.close()
         return None
 
 
@@ -116,26 +143,36 @@ class JobRelation(models.Model):
         return flowr_data and flowr_data.get('state') == 1
     
     def get_flowr_creator_info(self):
-        """Get creator information from flowr_db users table"""
+        """Get creator information from flowr_db users table using direct PyMySQL connection"""
         flowr_data = self.flowr_job
         if not flowr_data or not flowr_data.get('creator'):
             return None
+        
+        connection = JobRelation.objects._get_flowr_connection()
+        if not connection:
+            return None
+        
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("""
-                    SELECT id, username, client_id 
-                    FROM users 
-                    WHERE id = %s
-                """, [flowr_data['creator']])
-                row = cursor.fetchone()
-                if row:
-                    return {
-                        'id': row[0],
-                        'username': row[1],
-                        'client_id': row[2]
-                    }
+            cursor = connection.cursor()
+            cursor.execute("""
+                SELECT id, username, client_id 
+                FROM users 
+                WHERE id = %s
+            """, [flowr_data['creator']])
+            row = cursor.fetchone()
+            cursor.close()
+            connection.close()
+            
+            if row:
+                return {
+                    'id': row[0],
+                    'username': row[1],
+                    'client_id': row[2]
+                }
         except Exception as e:
             print(f"Error fetching creator info: {e}")
+            if connection:
+                connection.close()
         return None
     
     def get_django_owner_info(self):
