@@ -55,32 +55,37 @@ DESCRIBE Jobs;
 
 ## 📝 Utilisation
 
-### Étape 1 : Préparer le fichier SQL
+### Étape 1 : Vérifier la connexion à flowr_db
 
-Placez le fichier `users.sql` dans le répertoire racine du projet (ou spécifiez le chemin avec `--sql-file`).
+Assurez-vous que la base de données `flowr_db` est accessible :
 
-**Format attendu pour `users.sql` :**
-```sql
-INSERT INTO users VALUES (1, 'john.doe', ...);
-INSERT INTO users VALUES (2, 'jane.smith', ...);
+```bash
+python manage.py shell
+>>> from django.db import connections
+>>> with connections['flowr_db'].cursor() as cursor:
+...     cursor.execute("SELECT COUNT(*) FROM users")
+...     print(f"Utilisateurs flowr: {cursor.fetchone()[0]}")
+>>> # Si pas d'erreur, c'est bon!
 ```
 
 ### Étape 2 : Créer les mappings utilisateurs
+
+Les utilisateurs sont récupérés automatiquement depuis `flowr_db.users` :
 
 ```bash
 # Mode dry-run (prévisualisation)
 python manage.py create_user_mappings --dry-run
 
-# Exécution réelle
+# Exécution réelle (tous les utilisateurs)
 python manage.py create_user_mappings
 
-# Avec un fichier SQL personnalisé
-python manage.py create_user_mappings --sql-file=/path/to/users.sql
+# Mapper uniquement les utilisateurs actifs
+python manage.py create_user_mappings --active-only
 ```
 
 **Résultat attendu :**
 ```
-Lecture du fichier: users.sql
+Connexion à flowr_db...
 Trouvé 150 utilisateurs flowr
   ✓ Mapping créé: john.doe → flowr:1
   ✓ Mapping créé: jane.smith → flowr:2
@@ -185,19 +190,25 @@ if mapping:
 # 1. Créer la table UserMapping
 python manage.py migrate user_mapping
 
-# 2. Créer les mappings (dry-run d'abord)
+# 2. Vérifier la connexion à flowr_db
+python manage.py shell
+>>> from django.db import connections
+>>> connections['flowr_db'].cursor()
+>>> # Si pas d'erreur, c'est bon!
+
+# 3. Créer les mappings (dry-run d'abord)
 python manage.py create_user_mappings --dry-run
 python manage.py create_user_mappings
 
-# 3. Vérifier dans l'admin
+# 4. Vérifier dans l'admin
 python manage.py runserver
 # → http://localhost:8000/admin/
 
-# 4. Tester l'accès aux jobs flowr
+# 5. Tester l'accès aux jobs flowr
 python manage.py shell
 # Voir les exemples de vérification ci-dessus
 
-# 5. Si besoin de réverser :
+# 6. Si besoin de réverser :
 python manage.py revert_user_mapping --no-confirm
 ```
 
@@ -220,20 +231,23 @@ class UserMapping(models.Model):
 flowr_job_id = models.IntegerField(...)    # ID du job dans flowr
 ```
 
-### Regex utilisé
+### Source des données
 
-- **users.sql** : `r'\((\d+),\s*\'([^\']+)\','`
-  - Capture : `(id, username)` pour créer les UserMapping
+- **flowr_db.users** : Table utilisateurs de Flowr
+  - Query : `SELECT id, username FROM users ORDER BY username`
+  - Option `--active-only` : Ajoute filtre `WHERE is_active = 1`
 
 ## ⚠️ Points d'attention
 
-1. **Cross-Database** : Les jobs sont lus directement depuis flowr_db, pas depuis la table Jobs locale.
+1. **Cross-Database** : Les utilisateurs et jobs sont lus directement depuis flowr_db.
 
 2. **Matching case-insensitive** : Le matching des usernames est case-insensitive (`username__iexact`).
 
 3. **Transactions** : Toutes les opérations utilisent des transactions pour garantir la cohérence des données.
 
 4. **Dry-run** : Utilisez toujours `--dry-run` en premier pour vérifier ce qui sera fait.
+
+5. **Connexion requise** : La base de données `flowr_db` doit être accessible et configurée dans `settings.py`.
 
 ## 🐛 Dépannage
 

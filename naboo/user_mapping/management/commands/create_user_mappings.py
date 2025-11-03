@@ -1,44 +1,39 @@
 """
 Commande de management pour créer les mappings entre utilisateurs Django et flowr.
-Parse users.sql et crée les enregistrements UserMapping.
+Récupère les utilisateurs directement depuis la base de données flowr_db.
 """
-import re
-import os
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
-from django.db import transaction
+from django.db import transaction, connections
 from user_mapping.models import UserMapping
 
 
 class Command(BaseCommand):
-    help = 'Crée les mappings entre utilisateurs Django et flowr à partir de users.sql'
+    help = 'Crée les mappings entre utilisateurs Django et flowr depuis la base flowr_db'
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            '--sql-file',
-            type=str,
-            default='users.sql',
-            help='Chemin vers le fichier users.sql (défaut: users.sql dans le répertoire courant)'
-        )
         parser.add_argument(
             '--dry-run',
             action='store_true',
             help='Afficher les mappings sans les créer'
         )
+        parser.add_argument(
+            '--active-only',
+            action='store_true',
+            help='Mapper uniquement les utilisateurs actifs (is_active=1)'
+        )
 
     def handle(self, *args, **options):
-        sql_file = options['sql_file']
         dry_run = options['dry_run']
+        active_only = options['active_only']
 
-        # Vérifier que le fichier existe
-        if not os.path.exists(sql_file):
-            raise CommandError(f'Le fichier {sql_file} n\'existe pas')
-
-        self.stdout.write(self.style.SUCCESS(f'Lecture du fichier: {sql_file}'))
-
-        # Parser le fichier SQL
-        flowr_users = self.parse_users_sql(sql_file)
+        # Récupérer les utilisateurs depuis flowr_db
+        self.stdout.write(self.style.SUCCESS('Connexion à flowr_db...'))
+        flowr_users = self.fetch_flowr_users(active_only)
         self.stdout.write(f'Trouvé {len(flowr_users)} utilisateurs flowr')
+
+        if active_only:
+            self.stdout.write(self.style.WARNING('Mode: Utilisateurs actifs uniquement'))
 
         # Créer les mappings
         created, skipped, errors = self.create_mappings(flowr_users, dry_run)
@@ -54,24 +49,29 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.SUCCESS('\nMappings créés avec succès!'))
 
-    def parse_users_sql(self, sql_file):
+    def fetch_flowr_users(self, active_only=False):
         """
-        Parse le fichier users.sql et extrait les paires (id, username).
-        Pattern regex: r'\((\d+),\s*\'([^\']+)\','
+        Récupère les utilisateurs directement depuis flowr_db.
+        Retourne une liste de dicts: {'id': int, 'username': str}
         """
         flowr_users = []
-        pattern = re.compile(r'\((\d+),\s*\'([^\']+)\',')
-
-        with open(sql_file, 'r', encoding='utf-8') as f:
-            content = f.read()
-            matches = pattern.findall(content)
-
-            for user_id, username in matches:
+        
+        with connections['flowr_db'].cursor() as cursor:
+            # Construire la requête
+            query = "SELECT id, username FROM users"
+            if active_only:
+                query += " WHERE is_active = 1"
+            query += " ORDER BY username"
+            
+            cursor.execute(query)
+            rows = cursor.fetchall()
+            
+            for user_id, username in rows:
                 flowr_users.append({
-                    'id': int(user_id),
+                    'id': user_id,
                     'username': username
                 })
-
+        
         return flowr_users
 
     @transaction.atomic

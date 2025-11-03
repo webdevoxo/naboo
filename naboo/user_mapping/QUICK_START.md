@@ -1,6 +1,6 @@
 # User Mapping - Guide de Démarrage Rapide
 
-## 🚀 Installation en 3 étapes
+## 🚀 Installation en 2 étapes
 
 ### 1. Créer la base de données
 
@@ -8,31 +8,19 @@
 python manage.py migrate user_mapping
 ```
 
-### 2. Préparer le fichier SQL
+### 2. Créer les mappings
 
-Placez votre fichier `users.sql` dans le dossier dédié :
-
-```bash
-user_mapping/data/users.sql
-```
-
-**Format users.sql :**
-```sql
-INSERT INTO users VALUES (1, 'username', ...);
-```
-
-Voir `user_mapping/users.sql.example` pour un exemple complet.
-
-> 💡 **Note** : Vous pouvez aussi le placer à la racine du projet, mais `user_mapping/data/` est recommandé pour mieux organiser les imports.
-
-### 3. Créer les mappings
+Les utilisateurs sont automatiquement récupérés depuis `flowr_db` :
 
 ```bash
 # Prévisualiser
-python manage.py create_user_mappings --sql-file user_mapping/data/users.sql --dry-run
+python manage.py create_user_mappings --dry-run
 
-# Créer
-python manage.py create_user_mappings --sql-file user_mapping/data/users.sql
+# Créer (tous les utilisateurs)
+python manage.py create_user_mappings
+
+# Créer (utilisateurs actifs uniquement)
+python manage.py create_user_mappings --active-only
 
 # Résultat : utilisateurs Django ↔ utilisateurs flowr
 ```
@@ -84,15 +72,15 @@ Voir `README.md` pour la documentation complète incluant :
 ## ⚠️ Important
 
 1. **Toujours utiliser `--dry-run` en premier** pour prévisualiser
-2. Le fichier SQL doit être au format attendu (voir exemples)
-3. Le matching des usernames est case-insensitive
-4. Les jobs sont lus directement depuis flowr_db via accès cross-database
+2. Le matching des usernames est case-insensitive
+3. Les utilisateurs et jobs sont lus directement depuis flowr_db via accès cross-database
+4. La base de données `flowr_db` doit être accessible
 
 ## 🎯 Commandes principales
 
 ```bash
-# Créer les mappings utilisateurs
-python manage.py create_user_mappings [--sql-file users.sql] [--dry-run]
+# Créer les mappings utilisateurs (depuis flowr_db)
+python manage.py create_user_mappings [--dry-run] [--active-only]
 
 # Réverter les mappings
 python manage.py revert_user_mapping [--dry-run] [--no-confirm]
@@ -100,6 +88,6 @@ python manage.py revert_user_mapping [--dry-run] [--no-confirm]
 
 ---
 
-**Temps estimé** : 5 minutes pour une installation complète  
-**Prérequis** : Fichier `users.sql` au bon format
+**Temps estimé** : 2 minutes pour une installation complète  
+**Prérequis** : Connexion à la base `flowr_db` configurée
 
