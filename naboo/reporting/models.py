@@ -83,9 +83,6 @@ class Jobs(models.Model):
     flowr_job_id = models.IntegerField(blank=True, null=True, 
                                        verbose_name='Flowr Job ID',
                                        help_text='ID du job dans flowr')
-    flowr_user_id = models.IntegerField(blank=True, null=True,
-                                        verbose_name='Flowr Creator ID',
-                                        help_text='ID du créateur dans flowr')
 
     def __str__(self):
         return self.number
