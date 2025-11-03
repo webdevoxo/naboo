@@ -9,10 +9,23 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
 from datetime import datetime
 import sys
+import os
+import pymysql
 
 
 class Command(BaseCommand):
     help = 'Deactivate clients in flowr_db with no job created since 2022-12-31'
+
+    def get_flowr_connection(self):
+        """Get direct PyMySQL connection for MariaDB 10.0+ compatibility"""
+        return pymysql.connect(
+            host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+            port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+            user=os.environ.get('FLOWR_DB_USER', ''),
+            password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+            database=os.environ.get('FLOWR_DB_NAME', ''),
+            charset='utf8mb4',
+        )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -67,27 +80,30 @@ class Command(BaseCommand):
         # Step 1: Count clients to deactivate
         self.stdout.write(self.style.HTTP_INFO('STEP 1: Identifying clients to deactivate...'))
         
-        with connections['flowr_db'].cursor() as cursor:
-            cursor.execute("""
-                SELECT 
-                    c.id,
-                    c.name,
-                    c.shortname,
-                    COUNT(j.id) as total_jobs,
-                    MAX(j.created) as last_job_date,
-                    CASE 
-                        WHEN MAX(j.created) IS NULL THEN 'Never created jobs'
-                        ELSE CONCAT(DATEDIFF(CURDATE(), MAX(j.created)), ' days inactive')
-                    END as status
-                FROM client c
-                LEFT JOIN job j ON c.id = j.client_id
-                WHERE c.active = 1
-                GROUP BY c.id, c.name, c.shortname
-                HAVING MAX(j.created) < %s OR MAX(j.created) IS NULL
-                ORDER BY last_job_date DESC, c.name
-            """, [cutoff_date])
-            
-            clients = cursor.fetchall()
+        flowr_conn = self.get_flowr_connection()
+        cursor = flowr_conn.cursor()
+        cursor.execute("""
+            SELECT 
+                c.id,
+                c.name,
+                c.shortname,
+                COUNT(j.id) as total_jobs,
+                MAX(j.created) as last_job_date,
+                CASE 
+                    WHEN MAX(j.created) IS NULL THEN 'Never created jobs'
+                    ELSE CONCAT(DATEDIFF(CURDATE(), MAX(j.created)), ' days inactive')
+                END as status
+            FROM client c
+            LEFT JOIN job j ON c.id = j.client_id
+            WHERE c.active = 1
+            GROUP BY c.id, c.name, c.shortname
+            HAVING MAX(j.created) < %s OR MAX(j.created) IS NULL
+            ORDER BY last_job_date DESC, c.name
+        """, [cutoff_date])
+        
+        clients = cursor.fetchall()
+        cursor.close()
+        flowr_conn.close()
             
         if not clients:
             self.stdout.write(self.style.SUCCESS('✅ No clients to deactivate!'))
@@ -118,20 +134,23 @@ class Command(BaseCommand):
             self.stdout.write(self.style.HTTP_INFO('STEP 2: Creating backup table...'))
             backup_table = f'client_backup_{datetime.now().strftime("%Y%m%d_%H%M%S")}'
             
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute(f"""
-                    CREATE TABLE {backup_table} AS
-                    SELECT 
-                        c.*,
-                        NOW() as backup_date,
-                        'Backup before mass deactivation' as backup_reason
-                    FROM client c
-                    WHERE c.active = 1
-                """)
-                
-                cursor.execute(f'SELECT COUNT(*) FROM {backup_table}')
-                backup_count = cursor.fetchone()[0]
-                
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            cursor.execute(f"""
+                CREATE TABLE {backup_table} AS
+                SELECT 
+                    c.*,
+                    NOW() as backup_date,
+                    'Backup before mass deactivation' as backup_reason
+                FROM client c
+                WHERE c.active = 1
+            """)
+            
+            cursor.execute(f'SELECT COUNT(*) FROM {backup_table}')
+            backup_count = cursor.fetchone()[0]
+            cursor.close()
+            flowr_conn.close()
+            
             self.stdout.write(self.style.SUCCESS(f'✅ Backup created: {backup_table} ({backup_count} clients)'))
             self.stdout.write('')
 
@@ -145,26 +164,30 @@ class Command(BaseCommand):
             # Get IDs
             client_ids = [c[0] for c in clients]
             
-            with connections['flowr_db'].cursor() as cursor:
-                # Create temp table
-                cursor.execute("""
-                    CREATE TEMPORARY TABLE clients_to_deactivate (
-                        id INT PRIMARY KEY
-                    )
-                """)
-                
-                # Insert IDs
-                for client_id in client_ids:
-                    cursor.execute('INSERT INTO clients_to_deactivate (id) VALUES (%s)', [client_id])
-                
-                # Execute deactivation
-                cursor.execute("""
-                    UPDATE client c
-                    SET c.active = 0
-                    WHERE c.id IN (SELECT id FROM clients_to_deactivate)
-                """)
-                
-                affected = cursor.rowcount
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            
+            # Create temp table
+            cursor.execute("""
+                CREATE TEMPORARY TABLE clients_to_deactivate (
+                    id INT PRIMARY KEY
+                )
+            """)
+            
+            # Insert IDs
+            for client_id in client_ids:
+                cursor.execute('INSERT INTO clients_to_deactivate (id) VALUES (%s)', [client_id])
+            
+            # Execute deactivation
+            cursor.execute("""
+                UPDATE client c
+                SET c.active = 0
+                WHERE c.id IN (SELECT id FROM clients_to_deactivate)
+            """)
+            
+            affected = cursor.rowcount
+            cursor.close()
+            flowr_conn.close()
             
             self.stdout.write(self.style.SUCCESS(f'✅ Deactivated {affected} clients'))
             self.stdout.write('')
@@ -172,19 +195,22 @@ class Command(BaseCommand):
             # Step 4: Verification
             self.stdout.write(self.style.HTTP_INFO('STEP 4: Verification...'))
             
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("""
-                    SELECT COUNT(*) 
-                    FROM client 
-                    WHERE active = 0 AND id IN (SELECT id FROM clients_to_deactivate)
-                """)
-                verified_count = cursor.fetchone()[0]
-                
-                cursor.execute('SELECT COUNT(*) FROM client WHERE active = 1')
-                active_remaining = cursor.fetchone()[0]
-                
-                cursor.execute('SELECT COUNT(*) FROM client WHERE active = 0')
-                total_inactive = cursor.fetchone()[0]
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            cursor.execute("""
+                SELECT COUNT(*) 
+                FROM client 
+                WHERE active = 0 AND id IN (SELECT id FROM clients_to_deactivate)
+            """)
+            verified_count = cursor.fetchone()[0]
+            
+            cursor.execute('SELECT COUNT(*) FROM client WHERE active = 1')
+            active_remaining = cursor.fetchone()[0]
+            
+            cursor.execute('SELECT COUNT(*) FROM client WHERE active = 0')
+            total_inactive = cursor.fetchone()[0]
+            cursor.close()
+            flowr_conn.close()
             
             self.stdout.write(f'Verified deactivated: {verified_count}')
             self.stdout.write(f'Active clients remaining: {active_remaining}')

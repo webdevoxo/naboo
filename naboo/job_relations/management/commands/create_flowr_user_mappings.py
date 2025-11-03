@@ -4,10 +4,23 @@ Management command to create user mappings between flowr_db.users and Django aut
 from django.core.management.base import BaseCommand
 from django.db import connections
 from django.contrib.auth.models import User
+import os
+import pymysql
 
 
 class Command(BaseCommand):
     help = 'Create user mappings between flowr_db.users and Django auth_user'
+
+    def get_flowr_connection(self):
+        """Get direct PyMySQL connection for MariaDB 10.0+ compatibility"""
+        return pymysql.connect(
+            host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+            port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+            user=os.environ.get('FLOWR_DB_USER', ''),
+            password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+            database=os.environ.get('FLOWR_DB_NAME', ''),
+            charset='utf8mb4',
+        )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -24,10 +37,13 @@ class Command(BaseCommand):
         # Get flowr_db users
         flowr_users = {}
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("SELECT id, username FROM users")
-                for row in cursor.fetchall():
-                    flowr_users[row[0]] = row[1].lower() if row[1] else None
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            cursor.execute("SELECT id, username FROM users")
+            for row in cursor.fetchall():
+                flowr_users[row[0]] = row[1].lower() if row[1] else None
+            cursor.close()
+            flowr_conn.close()
             
             self.stdout.write(
                 self.style.SUCCESS(f'✓ Found {len(flowr_users)} users in flowr_db')

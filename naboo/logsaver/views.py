@@ -1,4 +1,6 @@
 import sys
+import os
+import pymysql
 
 from django.shortcuts import render, redirect
 from django.http import JsonResponse, HttpResponse
@@ -394,11 +396,21 @@ def bulk_timesheet_entry(request):
         
         # Nouvelle approche : Récupérer les jobs actifs directement depuis flowr_db
         # puis enrichir avec les données de naboo si disponibles
-        from django.db import connections
+        # Utilise PyMySQL directement pour supporter MariaDB 10.0+
         
         # Récupérer les jobs actifs pour CE creator dans flowr_db
         my_jobs = []
-        with connections['flowr_db'].cursor() as cursor:
+        flowr_conn = None
+        try:
+            flowr_conn = pymysql.connect(
+                host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+                user=os.environ.get('FLOWR_DB_USER', ''),
+                password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                database=os.environ.get('FLOWR_DB_NAME', ''),
+                charset='utf8mb4',
+            )
+            cursor = flowr_conn.cursor()
             cursor.execute("""
                 SELECT 
                     j.id as flowr_job_id,
@@ -418,6 +430,13 @@ def bulk_timesheet_entry(request):
             
             columns = [col[0] for col in cursor.description]
             flowr_jobs = [dict(zip(columns, row)) for row in cursor.fetchall()]
+            cursor.close()
+            flowr_conn.close()
+        except Exception as e:
+            print(f"Error connecting to flowr_db: {e}")
+            flowr_jobs = []
+            if flowr_conn:
+                flowr_conn.close()
         
         # Enrichir avec les données naboo si disponibles
         for job in flowr_jobs:

@@ -1,6 +1,8 @@
 from django.db import models, connections
 from django.db.models import Q
 from django.contrib.auth.models import User
+import os
+import pymysql
 
 
 class Joblogs(models.Model):
@@ -98,30 +100,47 @@ class Jobs(models.Model):
         return Jobs.objects.values('quote_issuer').filter(~Q(quote_issuer=None)).distinct().all()
     
     def get_flowr_job_data(self):
-        """Get flowr job data using flowr_job_id (cross-database access)"""
+        """Get flowr job data using flowr_job_id (cross-database access)
+        Uses PyMySQL directly for MariaDB 10.0+ compatibility
+        """
         if not self.flowr_job_id:
             return None
+        
+        flowr_conn = None
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("""
-                    SELECT id, creator, status, state, name, job_number, created, modified
-                    FROM job 
-                    WHERE id = %s
-                """, [self.flowr_job_id])
-                row = cursor.fetchone()
-                if row:
-                    return {
-                        'id': row[0],
-                        'creator': row[1],
-                        'status': row[2],
-                        'state': row[3],
-                        'name': row[4],
-                        'job_number': row[5],
-                        'created': row[6],
-                        'modified': row[7]
-                    }
+            flowr_conn = pymysql.connect(
+                host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+                user=os.environ.get('FLOWR_DB_USER', ''),
+                password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                database=os.environ.get('FLOWR_DB_NAME', ''),
+                charset='utf8mb4',
+            )
+            cursor = flowr_conn.cursor()
+            cursor.execute("""
+                SELECT id, creator, status, state, name, job_number, created, modified
+                FROM job 
+                WHERE id = %s
+            """, [self.flowr_job_id])
+            row = cursor.fetchone()
+            cursor.close()
+            flowr_conn.close()
+            
+            if row:
+                return {
+                    'id': row[0],
+                    'creator': row[1],
+                    'status': row[2],
+                    'state': row[3],
+                    'name': row[4],
+                    'job_number': row[5],
+                    'created': row[6],
+                    'modified': row[7]
+                }
         except Exception as e:
             print(f"Error fetching flowr job data: {e}")
+            if flowr_conn:
+                flowr_conn.close()
         return None
     
     @property
@@ -131,26 +150,43 @@ class Jobs(models.Model):
         return flowr_data and flowr_data.get('state') == 1
     
     def get_flowr_creator_info(self):
-        """Get creator information from flowr_db users table"""
+        """Get creator information from flowr_db users table
+        Uses PyMySQL directly for MariaDB 10.0+ compatibility
+        """
         flowr_data = self.get_flowr_job_data()
         if not flowr_data or not flowr_data.get('creator'):
             return None
+        
+        flowr_conn = None
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("""
-                    SELECT id, username, client_id 
-                    FROM users 
-                    WHERE id = %s
-                """, [flowr_data['creator']])
-                row = cursor.fetchone()
-                if row:
-                    return {
-                        'id': row[0],
-                        'username': row[1],
-                        'client_id': row[2]
-                    }
+            flowr_conn = pymysql.connect(
+                host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+                user=os.environ.get('FLOWR_DB_USER', ''),
+                password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                database=os.environ.get('FLOWR_DB_NAME', ''),
+                charset='utf8mb4',
+            )
+            cursor = flowr_conn.cursor()
+            cursor.execute("""
+                SELECT id, username, client_id 
+                FROM users 
+                WHERE id = %s
+            """, [flowr_data['creator']])
+            row = cursor.fetchone()
+            cursor.close()
+            flowr_conn.close()
+            
+            if row:
+                return {
+                    'id': row[0],
+                    'username': row[1],
+                    'client_id': row[2]
+                }
         except Exception as e:
             print(f"Error fetching creator info: {e}")
+            if flowr_conn:
+                flowr_conn.close()
         return None
 
 

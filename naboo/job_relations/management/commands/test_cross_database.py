@@ -4,10 +4,23 @@ Management command to test cross-database functionality
 from django.core.management.base import BaseCommand
 from django.db import connections
 from job_relations.models import JobRelation, FlowrJob
+import os
+import pymysql
 
 
 class Command(BaseCommand):
     help = 'Test cross-database connectivity and functionality'
+
+    def get_flowr_connection(self):
+        """Get direct PyMySQL connection for MariaDB 10.0+ compatibility"""
+        return pymysql.connect(
+            host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+            port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+            user=os.environ.get('FLOWR_DB_USER', ''),
+            password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+            database=os.environ.get('FLOWR_DB_NAME', ''),
+            charset='utf8mb4',
+        )
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.SUCCESS('=' * 70))
@@ -35,12 +48,15 @@ class Command(BaseCommand):
         
         # Test flowr_db connection
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("SELECT DATABASE(), VERSION()")
-                db_info = cursor.fetchone()
-                self.stdout.write(
-                    self.style.SUCCESS(f'  ✓ flowr_db: {db_info[0]} (MariaDB {db_info[1]})')
-                )
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            cursor.execute("SELECT DATABASE(), VERSION()")
+            db_info = cursor.fetchone()
+            cursor.close()
+            flowr_conn.close()
+            self.stdout.write(
+                self.style.SUCCESS(f'  ✓ flowr_db: {db_info[0]} (MariaDB {db_info[1]})')
+            )
         except Exception as e:
             self.stdout.write(
                 self.style.ERROR(f'  ✗ flowr_db connection failed: {e}')
@@ -74,18 +90,21 @@ class Command(BaseCommand):
         
         # Check job table in flowr_db
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("SHOW TABLES LIKE 'job'")
-                if cursor.fetchone():
-                    cursor.execute("SELECT COUNT(*) FROM job")
-                    count = cursor.fetchone()[0]
-                    self.stdout.write(
-                        self.style.SUCCESS(f'  ✓ flowr_db.job: {count:,} records')
-                    )
-                else:
-                    self.stdout.write(
-                        self.style.ERROR('  ✗ job table not found in flowr_db')
-                    )
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            cursor.execute("SHOW TABLES LIKE 'job'")
+            if cursor.fetchone():
+                cursor.execute("SELECT COUNT(*) FROM job")
+                count = cursor.fetchone()[0]
+                self.stdout.write(
+                    self.style.SUCCESS(f'  ✓ flowr_db.job: {count:,} records')
+                )
+            else:
+                self.stdout.write(
+                    self.style.ERROR('  ✗ job table not found in flowr_db')
+                )
+            cursor.close()
+            flowr_conn.close()
         except Exception as e:
             self.stdout.write(
                 self.style.ERROR(f'  ✗ Error checking job table: {e}')
@@ -93,18 +112,21 @@ class Command(BaseCommand):
         
         # Check users table in flowr_db
         try:
-            with connections['flowr_db'].cursor() as cursor:
-                cursor.execute("SHOW TABLES LIKE 'users'")
-                if cursor.fetchone():
-                    cursor.execute("SELECT COUNT(*) FROM users")
-                    count = cursor.fetchone()[0]
-                    self.stdout.write(
-                        self.style.SUCCESS(f'  ✓ flowr_db.users: {count:,} records')
-                    )
-                else:
-                    self.stdout.write(
-                        self.style.ERROR('  ✗ users table not found in flowr_db')
-                    )
+            flowr_conn = self.get_flowr_connection()
+            cursor = flowr_conn.cursor()
+            cursor.execute("SHOW TABLES LIKE 'users'")
+            if cursor.fetchone():
+                cursor.execute("SELECT COUNT(*) FROM users")
+                count = cursor.fetchone()[0]
+                self.stdout.write(
+                    self.style.SUCCESS(f'  ✓ flowr_db.users: {count:,} records')
+                )
+            else:
+                self.stdout.write(
+                    self.style.ERROR('  ✗ users table not found in flowr_db')
+                )
+            cursor.close()
+            flowr_conn.close()
         except Exception as e:
             self.stdout.write(
                 self.style.ERROR(f'  ✗ Error checking users table: {e}')

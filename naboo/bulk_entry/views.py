@@ -9,6 +9,8 @@ from reporting.models import Joblogs, Jobs, Deptusers, Clients, Costcats, Depts
 from user_mapping.models import UserMapping
 import json
 import hashlib
+import os
+import pymysql
 from datetime import datetime
 
 
@@ -47,8 +49,19 @@ def index(request):
         
         # Récupérer les jobs actifs directement depuis flowr_db
         # Source de vérité : flowr_db.job (state=1, creator=X)
+        # Utilise PyMySQL directement pour supporter MariaDB 10.0+
         my_jobs = []
-        with connections['flowr_db'].cursor() as cursor:
+        flowr_conn = None
+        try:
+            flowr_conn = pymysql.connect(
+                host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+                user=os.environ.get('FLOWR_DB_USER', ''),
+                password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                database=os.environ.get('FLOWR_DB_NAME', ''),
+                charset='utf8mb4',
+            )
+            cursor = flowr_conn.cursor()
             cursor.execute("""
                 SELECT 
                     j.id as flowr_job_id,
@@ -68,6 +81,13 @@ def index(request):
             
             columns = [col[0] for col in cursor.description]
             flowr_jobs = [dict(zip(columns, row)) for row in cursor.fetchall()]
+            cursor.close()
+            flowr_conn.close()
+        except Exception as e:
+            print(f"Error connecting to flowr_db: {e}")
+            flowr_jobs = []
+            if flowr_conn:
+                flowr_conn.close()
         
         # Enrichir avec les données naboo si disponibles (pour code_affaire, etc.)
         for job in flowr_jobs:
