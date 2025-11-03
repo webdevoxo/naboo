@@ -39,9 +39,10 @@ def index(request):
     # Récupération des clients actifs
     clients = Clients.objects.values('client').distinct().filter(active=1).order_by('client')
     
-    # Récupération de toutes les cost categories actives
-    costcats = Costcats.objects.filter(active=True)
-    
+    # Récupération des cost categories actives pour les départements de l'utilisateur
+    user_dept_ids = [dept_id for dept_name, dept_id in depts]
+    costcats = Costcats.objects.filter(active=True, deptid__deptid__in=user_dept_ids)
+
     # Récupérer le flowr_user_id de l'utilisateur connecté
     try:
         user_mapping = UserMapping.objects.get(user=request.user)

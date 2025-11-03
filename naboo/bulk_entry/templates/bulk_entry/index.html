@@ -353,65 +353,44 @@ p.text-muted {
     }
 
     // Charger les catégories de coût pour le département de l'utilisateur (Section 1)
+    // Utilise le context Django au lieu d'AJAX pour de meilleures performances
     function loadCostCatsForUser() {
-        {% if depts %}
-        const userDeptId = '{{ depts.0.1 }}';  // Premier département de l'utilisateur
+        {% if costcats %}
+        console.log('Chargement des catégories depuis le contexte Django');
         
-        console.log('Chargement des catégories pour le département:', userDeptId);
+        let optionsHtml = '<option value="">-- Sélectionner --</option>';
+        let followUpOption = '';
         
-        $.ajax({
-            url: '{% url "logsaver:get_cost_cats" %}',
-            method: 'POST',
-            data: {
-                'dept': userDeptId,
-                'csrfmiddlewaretoken': '{{ csrf_token }}'
-            },
-            success: function(response) {
-                console.log('Catégories reçues pour Section 1');
+        // Construire les options depuis le contexte Django
+        {% for cat in costcats %}
+            {% if cat.name %}
+                const catValue_{{ forloop.counter }} = '{{ cat.name|escapejs }}';
+                const catText_{{ forloop.counter }} = '{{ cat.name|escapejs }}';
                 
-                // Extraire uniquement les <option> de la réponse
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(response, 'text/html');
-                const options = doc.querySelectorAll('option');
+                // Vérifier si c'est 01:Follow-up (cherche "01" au début du nom)
+                {% if cat.code == '01' %}
+                    followUpOption = catValue_{{ forloop.counter }};
+                {% endif %}
                 
-                let optionsHtml = '<option value="">-- Sélectionner --</option>';
-                let followUpOption = '';
-                
-                options.forEach(function(option) {
-                    if (option.value) {
-                        // Vérifier si c'est 01:Follow-up
-                        const isFollowUp = option.value.includes('01:Follow-up') || option.textContent.includes('01:Follow-up');
-                        
-                        if (isFollowUp) {
-                            // Stocker pour présélection
-                            followUpOption = option.value;
-                        }
-                        
-                        optionsHtml += `<option value="${option.value}">${option.textContent.trim()}</option>`;
-                    }
-                });
-                
-                // Remplir tous les sélecteurs de catégorie pour la Section 1
-                $('.costcat-select-job').each(function() {
-                    $(this).html(optionsHtml);
-                    
-                    // Pré-sélectionner 01:Follow-up si trouvé
-                    if (followUpOption) {
-                        $(this).val(followUpOption);
-                    }
-                });
-                
-                console.log('Nombre de sélecteurs mis à jour:', $('.costcat-select-job').length);
-                console.log('Catégorie par défaut:', followUpOption || 'Aucune');
-            },
-            error: function(xhr, status, error) {
-                console.error('Erreur lors du chargement des catégories de coût utilisateur:', error);
-                console.error('Status:', status);
-                console.error('Response:', xhr.responseText);
+                optionsHtml += `<option value="${catValue_{{ forloop.counter }}}">${catText_{{ forloop.counter }}}</option>`;
+            {% endif %}
+        {% endfor %}
+        
+        // Remplir tous les sélecteurs de catégorie pour la Section 1
+        $('.costcat-select-job').each(function() {
+            $(this).html(optionsHtml);
+            
+            // Pré-sélectionner 01:Follow-up si trouvé
+            if (followUpOption) {
+                $(this).val(followUpOption);
             }
         });
+        
+        console.log('Nombre de sélecteurs mis à jour:', $('.costcat-select-job').length);
+        console.log('Catégorie par défaut:', followUpOption || 'Aucune');
+        console.log('Total catégories chargées:', {{ costcats|length }});
         {% else %}
-        console.warn('Aucun département trouvé pour l\'utilisateur');
+        console.warn('Aucune catégorie de coût disponible dans le contexte');
         {% endif %}
     }
 
@@ -768,32 +747,22 @@ p.text-muted {
 
 
     // Charger les catégories de coût pour une ligne "Autres Jobs"
+    // Utilise le context Django au lieu d'AJAX pour de meilleures performances
     function loadCostCatsForOtherJob(lineId) {
-        {% if depts %}
-        const userDeptId = '{{ depts.0.1 }}';
+        {% if costcats %}
+        let optionsHtml = '<option value="">-- Catégorie --</option>';
         
-        $.ajax({
-            url: '{% url "logsaver:get_cost_cats" %}',
-            method: 'POST',
-            data: {
-                'dept': userDeptId,
-                'csrfmiddlewaretoken': '{{ csrf_token }}'
-            },
-            success: function(response) {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(response, 'text/html');
-                const options = doc.querySelectorAll('option');
-                
-                let optionsHtml = '<option value="">-- Catégorie --</option>';
-                options.forEach(function(option) {
-                    if (option.value) {
-                        optionsHtml += `<option value="${option.value}">${option.textContent.trim()}</option>`;
-                    }
-                });
-                
-                $(`#costcat_other_${lineId}`).html(optionsHtml);
-            }
-        });
+        // Construire les options depuis le contexte Django
+        {% for cat in costcats %}
+            {% if cat.name %}
+                optionsHtml += `<option value="{{ cat.name|escapejs }}">{{ cat.name|escapejs }}</option>`;
+            {% endif %}
+        {% endfor %}
+        
+        $(`#costcat_other_${lineId}`).html(optionsHtml);
+        console.log('Catégories chargées pour ligne Autres Jobs:', lineId);
+        {% else %}
+        console.warn('Aucune catégorie de coût disponible dans le contexte');
         {% endif %}
     }
 
