@@ -2,9 +2,11 @@
 Commande de management pour créer les mappings entre utilisateurs Django et flowr.
 Récupère les utilisateurs directement depuis la base de données flowr_db.
 """
-from django.core.management.base import BaseCommand
+import os
+import pymysql
+from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth.models import User
-from django.db import transaction, connections
+from django.db import transaction
 from user_mapping.models import UserMapping
 
 
@@ -52,11 +54,29 @@ class Command(BaseCommand):
     def fetch_flowr_users(self, active_only=False):
         """
         Récupère les utilisateurs directement depuis flowr_db.
+        Utilise PyMySQL directement pour supporter les anciennes versions de MariaDB.
         Retourne une liste de dicts: {'id': int, 'username': str}
         """
         flowr_users = []
         
-        with connections['flowr_db'].cursor() as cursor:
+        # Récupérer les credentials depuis les variables d'environnement
+        try:
+            db_config = {
+                'host': os.environ['DB_HOST'],
+                'port': int(os.environ['DB_PORT']),
+                'user': os.environ['FLOWR_DB_USER'],
+                'password': os.environ['FLOWR_DB_PASSWORD'],
+                'database': os.environ['FLOWR_DB_NAME'],
+                'charset': 'utf8mb4',
+            }
+        except KeyError as e:
+            raise CommandError(f'Variable d\'environnement manquante: {e}')
+        
+        # Connexion directe avec PyMySQL (supporte MariaDB 10.0+)
+        try:
+            connection = pymysql.connect(**db_config)
+            cursor = connection.cursor()
+            
             # Construire la requête
             query = "SELECT id, username FROM users"
             if active_only:
@@ -71,6 +91,12 @@ class Command(BaseCommand):
                     'id': user_id,
                     'username': username
                 })
+            
+            cursor.close()
+            connection.close()
+            
+        except pymysql.Error as e:
+            raise CommandError(f'Erreur de connexion à flowr_db: {e}')
         
         return flowr_users
 
