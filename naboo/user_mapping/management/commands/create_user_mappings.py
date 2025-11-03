@@ -62,8 +62,8 @@ class Command(BaseCommand):
         # Récupérer les credentials depuis les variables d'environnement
         try:
             db_config = {
-                'host': os.environ['DB_HOST'],
-                'port': int(os.environ['DB_PORT']),
+                'host': os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST')),
+                'port': int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
                 'user': os.environ['FLOWR_DB_USER'],
                 'password': os.environ['FLOWR_DB_PASSWORD'],
                 'database': os.environ['FLOWR_DB_NAME'],

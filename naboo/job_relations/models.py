@@ -47,8 +47,8 @@ class JobRelationManager(models.Manager):
         """Get direct PyMySQL connection to flowr_db (supports MariaDB 10.0+)"""
         try:
             return pymysql.connect(
-                host=os.environ.get('DB_HOST', 'localhost'),
-                port=int(os.environ.get('DB_PORT', 3306)),
+                host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
                 user=os.environ.get('FLOWR_DB_USER', ''),
                 password=os.environ.get('FLOWR_DB_PASSWORD', ''),
                 database=os.environ.get('FLOWR_DB_NAME', ''),
