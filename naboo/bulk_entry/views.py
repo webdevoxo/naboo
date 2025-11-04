@@ -71,12 +71,15 @@ def index(request):
                     c.name as client,
                     p.name as project,
                     j.creator,
-                    j.state
+                    j.state,
+                    j.status
                 FROM job j
                 LEFT JOIN client c ON j.client_id = c.id
                 LEFT JOIN project p ON j.project_id = p.id
                 WHERE j.state = 1 
                   AND j.creator = %s
+                  AND (j.status NOT LIKE '%archived%' OR j.status IS NULL)
+                  AND (j.status NOT LIKE '%cancel%' OR j.status IS NULL)
                 ORDER BY c.name, j.job_number
             """, [flowr_user_id])
             

@@ -82,6 +82,44 @@ def get_jobs(request):
     else:
         jobs = Jobs.objects.none()
     
+    # Filtrer les jobs archivés/annulés en vérifiant le statut dans flowr_db
+    # Utilise PyMySQL directement pour supporter MariaDB 10.0+
+    if jobs.exists():
+        jobs_with_flowr_id = jobs.exclude(flowr_job_id__isnull=True)
+        if jobs_with_flowr_id.exists():
+            flowr_job_ids = list(jobs_with_flowr_id.values_list('flowr_job_id', flat=True))
+            
+            try:
+                flowr_conn = pymysql.connect(
+                    host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                    port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+                    user=os.environ.get('FLOWR_DB_USER', ''),
+                    password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                    database=os.environ.get('FLOWR_DB_NAME', ''),
+                    charset='utf8mb4',
+                )
+                cursor = flowr_conn.cursor()
+                
+                # Récupérer les IDs des jobs archivés/annulés
+                placeholders = ','.join(['%s'] * len(flowr_job_ids))
+                cursor.execute(f"""
+                    SELECT id FROM job 
+                    WHERE id IN ({placeholders})
+                      AND (status LIKE %s OR status LIKE %s)
+                """, flowr_job_ids + ['%archived%', '%cancel%'])
+                
+                excluded_flowr_ids = [row[0] for row in cursor.fetchall()]
+                cursor.close()
+                flowr_conn.close()
+                
+                # Exclure les jobs archivés/annulés de la liste
+                if excluded_flowr_ids:
+                    jobs = jobs.exclude(flowr_job_id__in=excluded_flowr_ids)
+                    
+            except Exception as e:
+                print(f"Error checking flowr_db status: {e}")
+                # En cas d'erreur, retourner tous les jobs actifs sans filtrage supplémentaire
+    
     context = {'jobs': jobs, 'show_title': show_title}
 
     return render(request, 'logsaver/job.html', context)
