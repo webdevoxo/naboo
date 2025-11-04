@@ -16,9 +16,7 @@ services:
       - "3307:3306"
   
   adminer:
-    build:
-      context: .
-      dockerfile: Dockerfile.adminer
+    image: adminer
     restart: always
     ports:
       - "127.0.0.1:7122:8080"
