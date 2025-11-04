@@ -78,8 +78,8 @@ def index(request):
                 LEFT JOIN project p ON j.project_id = p.id
                 WHERE j.state = 1 
                   AND j.creator = %s
-                  AND (j.status NOT LIKE '%archived%' OR j.status IS NULL)
-                  AND (j.status NOT LIKE '%cancel%' OR j.status IS NULL)
+                  AND (j.status NOT LIKE '%%archived%%' OR j.status IS NULL)
+                  AND (j.status NOT LIKE '%%cancel%%' OR j.status IS NULL)
                   AND (c.active = 1 OR c.active IS NULL)
                 ORDER BY c.name, j.job_number
             """, [flowr_user_id])
@@ -119,7 +119,7 @@ def index(request):
     except UserMapping.DoesNotExist:
         my_jobs = []
         flowr_user_id = None
-    
+
     context = {
         'username': request.user.username,
         'depts': depts,

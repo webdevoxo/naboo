@@ -89,41 +89,47 @@ def get_jobs(request):
         if jobs_with_flowr_id.exists():
             flowr_job_ids = list(jobs_with_flowr_id.values_list('flowr_job_id', flat=True))
             
-            try:
-                flowr_conn = pymysql.connect(
-                    host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
-                    port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
-                    user=os.environ.get('FLOWR_DB_USER', ''),
-                    password=os.environ.get('FLOWR_DB_PASSWORD', ''),
-                    database=os.environ.get('FLOWR_DB_NAME', ''),
-                    charset='utf8mb4',
-                )
-                cursor = flowr_conn.cursor()
-                
-                # Récupérer les IDs des jobs archivés/annulés ou avec clients inactifs
-                placeholders = ','.join(['%s'] * len(flowr_job_ids))
-                cursor.execute(f"""
-                    SELECT j.id FROM job j
-                    LEFT JOIN client c ON j.client_id = c.id
-                    WHERE j.id IN ({placeholders})
-                      AND (
-                        j.status LIKE %s 
-                        OR j.status LIKE %s
-                        OR c.active = 0
-                      )
-                """, flowr_job_ids + ['%archived%', '%cancel%'])
-                
-                excluded_flowr_ids = [row[0] for row in cursor.fetchall()]
-                cursor.close()
-                flowr_conn.close()
-                
-                # Exclure les jobs archivés/annulés ou avec clients inactifs de la liste
-                if excluded_flowr_ids:
-                    jobs = jobs.exclude(flowr_job_id__in=excluded_flowr_ids)
+            # Vérifier qu'on a au moins un job avec flowr_id
+            if flowr_job_ids:
+                try:
+                    flowr_conn = pymysql.connect(
+                        host=os.environ.get('FLOWR_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+                        port=int(os.environ.get('FLOWR_DB_PORT', os.environ.get('DB_PORT', 3306))),
+                        user=os.environ.get('FLOWR_DB_USER', ''),
+                        password=os.environ.get('FLOWR_DB_PASSWORD', ''),
+                        database=os.environ.get('FLOWR_DB_NAME', ''),
+                        charset='utf8mb4',
+                    )
+                    cursor = flowr_conn.cursor()
                     
-            except Exception as e:
-                print(f"Error checking flowr_db status: {e}")
-                # En cas d'erreur, retourner tous les jobs actifs sans filtrage supplémentaire
+                    # Récupérer les IDs des jobs archivés/annulés ou avec clients inactifs
+                    placeholders = ','.join(['%s'] * len(flowr_job_ids))
+                    # Construire la liste de paramètres: flowr_job_ids + les 2 patterns LIKE
+                    query_params = list(flowr_job_ids) + ['%archived%', '%cancel%']
+                    cursor.execute(f"""
+                        SELECT j.id FROM job j
+                        LEFT JOIN client c ON j.client_id = c.id
+                        WHERE j.id IN ({placeholders})
+                          AND (
+                            j.status LIKE %s 
+                            OR j.status LIKE %s
+                            OR c.active = 0
+                          )
+                    """, query_params)
+                    
+                    excluded_flowr_ids = [row[0] for row in cursor.fetchall()]
+                    cursor.close()
+                    flowr_conn.close()
+                    
+                    # Exclure les jobs archivés/annulés ou avec clients inactifs de la liste
+                    if excluded_flowr_ids:
+                        jobs = jobs.exclude(flowr_job_id__in=excluded_flowr_ids)
+                        
+                except Exception as e:
+                    print(f"Error checking flowr_db status: {e}")
+                    print(f"flowr_job_ids count: {len(flowr_job_ids)}")
+                    print(f"query_params count: {len(query_params) if 'query_params' in locals() else 'not created'}")
+                    # En cas d'erreur, retourner tous les jobs actifs sans filtrage supplémentaire
     
     context = {'jobs': jobs, 'show_title': show_title}
 
