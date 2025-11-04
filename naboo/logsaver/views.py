@@ -100,19 +100,24 @@ def get_jobs(request):
                 )
                 cursor = flowr_conn.cursor()
                 
-                # Récupérer les IDs des jobs archivés/annulés
+                # Récupérer les IDs des jobs archivés/annulés ou avec clients inactifs
                 placeholders = ','.join(['%s'] * len(flowr_job_ids))
                 cursor.execute(f"""
-                    SELECT id FROM job 
-                    WHERE id IN ({placeholders})
-                      AND (status LIKE %s OR status LIKE %s)
+                    SELECT j.id FROM job j
+                    LEFT JOIN client c ON j.client_id = c.id
+                    WHERE j.id IN ({placeholders})
+                      AND (
+                        j.status LIKE %s 
+                        OR j.status LIKE %s
+                        OR c.active = 0
+                      )
                 """, flowr_job_ids + ['%archived%', '%cancel%'])
                 
                 excluded_flowr_ids = [row[0] for row in cursor.fetchall()]
                 cursor.close()
                 flowr_conn.close()
                 
-                # Exclure les jobs archivés/annulés de la liste
+                # Exclure les jobs archivés/annulés ou avec clients inactifs de la liste
                 if excluded_flowr_ids:
                     jobs = jobs.exclude(flowr_job_id__in=excluded_flowr_ids)
                     
