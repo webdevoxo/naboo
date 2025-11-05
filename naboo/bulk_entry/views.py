@@ -80,6 +80,8 @@ def index(request):
                   AND j.creator = %s
                   AND (j.status NOT LIKE '%%archived%%' OR j.status IS NULL)
                   AND (j.status NOT LIKE '%%cancel%%' OR j.status IS NULL)
+                  AND (j.status NOT LIKE '%%a archiver%%' OR j.status IS NULL)
+                  AND NOT (j.status LIKE '%%invoiced%%' AND j.status NOT LIKE '%%partially%%')
                   AND (c.active = 1 OR c.active IS NULL)
                 ORDER BY c.name, j.job_number
             """, [flowr_user_id])

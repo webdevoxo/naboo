@@ -102,10 +102,10 @@ def get_jobs(request):
                     )
                     cursor = flowr_conn.cursor()
                     
-                    # Récupérer les IDs des jobs archivés/annulés ou avec clients inactifs
+                    # Récupérer les IDs des jobs archivés/annulés/facturés ou avec clients inactifs
                     placeholders = ','.join(['%s'] * len(flowr_job_ids))
-                    # Construire la liste de paramètres: flowr_job_ids + les 2 patterns LIKE
-                    query_params = list(flowr_job_ids) + ['%archived%', '%cancel%']
+                    # Construire la liste de paramètres: flowr_job_ids + patterns LIKE
+                    query_params = list(flowr_job_ids) + ['%archived%', '%cancel%', '%a archiver%', '%invoiced%', '%partially%']
                     cursor.execute(f"""
                         SELECT j.id FROM job j
                         LEFT JOIN client c ON j.client_id = c.id
@@ -113,6 +113,8 @@ def get_jobs(request):
                           AND (
                             j.status LIKE %s 
                             OR j.status LIKE %s
+                            OR j.status LIKE %s
+                            OR (j.status LIKE %s AND j.status NOT LIKE %s)
                             OR c.active = 0
                           )
                     """, query_params)
