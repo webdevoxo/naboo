@@ -31,4 +31,4 @@ class UserMapping(models.Model):
         ordering = ['flowr_user_id']
 
     def __str__(self):
-        return f"{self.user.username} → flowr:{self.flowr_user_id} ({self.flowr_username})"
+        return f"{self.user.username} -> flowr:{self.flowr_user_id} ({self.flowr_username})"
