@@ -74,21 +74,25 @@ $(document).ready(function(){
 	});
 
 	$("#get_csv").on("click", function(){
-		var name = $("#id_name").val();
-		var team = $("#id_team").val();
-		var projet = $('#id_projet').val();
-		var user = $('#id_user').val();
-		var job = $('#id_job').val();
-		var référence = $('#id_référence').val();
-		var start = $('#id_start').val();
-		var end = $('#id_end').val();
-		var client = $("#id_client").val();
-		var category = $("#id_category").val();
-		var version = $("#id_version").val();
-		var code_affaire = $("#id_code_affaire").val();
-		var company = $("#id_company").val();
-		var quote_issuer = $("#id_quote_issuer").val();
+		// Helper function to sanitize null/undefined values
+		var sanitize = function(val) {
+			return (val === null || val === undefined || val === "undefined") ? "" : val;
+		};
 		
+		var name = sanitize($("#id_name").val());
+		var team = sanitize($("#id_team").val());
+		var projet = sanitize($('#id_projet').val());
+		var user = sanitize($('#id_user').val());
+		var job = sanitize($('#id_job').val());
+		var référence = sanitize($('#id_référence').val());
+		var start = sanitize($('#id_start').val());
+		var end = sanitize($('#id_end').val());
+		var client = sanitize($("#id_client").val());
+		var category = sanitize($("#id_category").val());
+		var version = sanitize($("#id_version").val());
+		var code_affaire = sanitize($("#id_code_affaire").val());
+		var company = sanitize($("#id_company").val());
+		var quote_issuer = sanitize($("#id_quote_issuer").val());
 
 		//build get request.
 		var data = "name="+name+"&project="+projet+"&user="+user;

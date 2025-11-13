@@ -452,7 +452,9 @@ def report_index(request, depts=False, projet='', user='',
     user_ob = User.objects.get(username=request.user)
 
     if make_csv:
-        depts = request.GET.get('name').split(',')
+        depts = [d for d in request.GET.get('name', '').split(',') if d]
+        if not depts:
+            depts = False
         projet = request.GET.get('projet')
         user = request.GET.get('user')
         job = request.GET.get('job')
@@ -462,13 +464,17 @@ def report_index(request, depts=False, projet='', user='',
         client = request.GET.get('client')
         category = request.GET.get('category')
         version = request.GET.get('version')
-        company = request.GET.get('company').split(',')
+        company = [c for c in request.GET.get('company', '').split(',') if c]
+        if not company:
+            company = False
         code_affaire = request.GET.get('code_affaire')
-        quote_issuer = request.GET.get('quote_issuer').split(',')
-
-        if 'null' in quote_issuer:
+        quote_issuer = [q for q in request.GET.get('quote_issuer', '').split(',') if q]
+        
+        if quote_issuer and 'null' in quote_issuer:
             quote_issuer.remove('null')
-            quote_issuer = ''
+        
+        if not quote_issuer:
+            quote_issuer = False
 
         if user:
             file_name = user + '_' + start + '_' + end
