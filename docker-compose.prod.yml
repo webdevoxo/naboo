@@ -12,6 +12,9 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - naboo_db_data:/var/lib/mysql
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      
     ports:
       - "3307:3306"
   
@@ -33,6 +36,9 @@ services:
       - ./naboo/staticfiles:/app/staticfiles
       - ./naboo/media:/app/media
       - ./naboo:/app
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+
     env_file:
       - .env
     ports:
