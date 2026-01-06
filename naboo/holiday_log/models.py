@@ -7,7 +7,12 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 # This is to be run ONLY when no one is logging their time.
 class HolidayDates(models.Model):
     holiday_date = models.DateField()
-    minutes = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(59)], default=0)
+    minutes = models.IntegerField(
+        validators=[MinValueValidator(0), MaxValueValidator(59)], 
+        default=0,
+        blank=True,
+        help_text='Leave at 0 for default 8 hours. Set 1-59 for custom minutes.'
+    )
     
     class Meta:
         verbose_name_plural = 'Holiday Dates'
