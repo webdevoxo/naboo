@@ -13,6 +13,7 @@ class HolidayDates(models.Model):
         blank=True,
         help_text='Leave at 0 for default 8 hours. Set 1-59 for custom minutes.'
     )
+    hours = models.FloatField(default=8.0)
     
     class Meta:
         verbose_name_plural = 'Holiday Dates'
